@@ -854,7 +854,6 @@
     </div>
 </div>
 
-<!-- Updated Counter Sale Modal (Customer Name + Multi-Select Cart + Pending Amount Button) -->
 <div class="modal-overlay" id="counterSaleModal">
     <div class="modal">
         <h2>📦 Counter Extra Sale</h2>
@@ -886,7 +885,6 @@
     </div>
 </div>
 
-<!-- Updated Select Extra Modal for Table Session (Customer Name + Multi-Select Cart) -->
 <div class="modal-overlay" id="selectExtraModal">
     <div class="modal">
         <h2>📦 Add Extra Items to Table</h2>
@@ -1398,7 +1396,7 @@
 
     function formatTime(sec) {
         var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
-        return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+        return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' + m : m) + ':' + (s < 10 ? '0' + s : s);
     }
 
     setInterval(function() {
@@ -2609,7 +2607,7 @@
             '<div class="summary-header"><span>⏳ Pending Status</span><span class="pending-count-pill ' + (entries.length ? '' : 'clean') + '">' + entries.length + ' Pending</span></div>' +
             '<div class="pending-total-banner"><div><div class="pending-total-label">Total Pending Amount</div><div class="pending-total-amount">Rs ' + totalPending + '</div></div><span style="font-size:18px;">💳</span></div>' +
             '<div class="pending-people-list">' + listHtml + '</div>' +
-            '<button class="view-list-btn" onclick="switchTab(\'credit\')"><span>📋 View List</span><span>→</span></button>' +
+            '<button class="view-list-btn" onclick="switchTab(\'pendingBills\')"><span>📋 View List</span><span>→</span></button>' +
             '</div>';
     }
 
@@ -2665,6 +2663,7 @@
         else if (currentTab === 'tables') {
             var tableHeaderBtns = '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
                 (hasPermission('canHandleSalesAndCredit') ? '<button class="btn" style="flex:none; background:var(--accent-emerald-mid); color:#fff; border:none; padding:9px 16px; border-radius:14px;" onclick="openCounterSaleModal()">📦 ' + tObj.counterSale + '</button>' : '') +
+                (hasPermission('canHandleSalesAndCredit') ? '<button class="btn" style="flex:none; background:#f59e0b; color:#fff; border:none; padding:9px 16px; border-radius:14px;" onclick="switchTab(\'pendingBills\')">⏳ Pending (' + pendingBillsList.length + ')</button>' : '') +
                 (hasPermission('canManageTables') ? '<button class="btn" style="flex:none; background:var(--text-main); color:var(--bg-card); border:none; padding:9px 18px; border-radius:14px;" onclick="openAddTableModal()">' + tObj.newTableBtn + '</button>' : '') +
                 '</div>';
 
