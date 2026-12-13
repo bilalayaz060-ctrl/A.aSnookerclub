@@ -1,0 +1,2879 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title id="pageTitle">A A Snooker Club Management</title>
+
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#163a24">
+    <link rel="icon" type="image/png" href="logo.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+    <style>
+        :root {
+            --bg-main: #f3f5f2;
+            --bg-sidebar: rgba(255, 255, 255, 0.9);
+            --bg-card: rgba(255, 255, 255, 0.96);
+            --border-color: #e4e8e3;
+            --accent-orange: #10b981;
+            --accent-green: #10b981;
+            --accent-emerald-dark: #163a24;
+            --accent-emerald-mid: #285e3c;
+            --accent-blue: #3b82f6;
+            --accent-red: #ef4444;
+            --text-main: #141c17;
+            --text-muted: #68756d;
+            --shadow-bento: 0 10px 28px -6px rgba(20, 28, 23, 0.06), 0 4px 12px -2px rgba(20, 28, 23, 0.03);
+            --shadow-hover: 0 18px 34px -8px rgba(59, 130, 246, 0.14), 0 8px 20px -6px rgba(22, 58, 36, 0.12);
+        }
+
+        body.dark-mode {
+            --bg-main: #0d120f;
+            --bg-sidebar: rgba(18, 25, 21, 0.92);
+            --bg-card: rgba(22, 32, 26, 0.94);
+            --border-color: #25342b;
+            --text-main: #f1f5f2;
+            --text-muted: #94a399;
+            --shadow-bento: 0 12px 30px rgba(0, 0, 0, 0.38);
+            --shadow-hover: 0 18px 36px rgba(59, 130, 246, 0.18);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-main);
+            background-image: none;
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            min-height: 100vh;
+            height: 100vh;
+            overflow: hidden;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0.35; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeSlideDown {
+            from { opacity: 0.35; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes orbFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-3px); }
+        }
+        @keyframes orbPulse {
+            0%, 100% { box-shadow: 0 0 12px rgba(99, 102, 241, 0.6), inset 0 0 6px rgba(255,255,255,0.85); }
+            50% { box-shadow: 0 0 20px rgba(129, 140, 248, 0.9), inset 0 0 9px rgba(255,255,255,1); }
+        }
+        @keyframes blinkEye {
+            0%, 92%, 100% { transform: scaleY(1); }
+            96% { transform: scaleY(0.1); }
+        }
+
+        /* --- Animated Green & White Split Login Screen --- */
+        #loginScreen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at 75% 25%, rgba(16, 185, 129, 0.16), transparent 50%), #eef3ef;
+            color: #141c17;
+            padding: 16px;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            overflow-y: auto;
+        }
+
+        .auth-shell {
+            position: relative;
+            width: 100%;
+            max-width: 780px;
+            min-height: 430px;
+            background: #ffffff;
+            border-radius: 26px;
+            border: 1.5px solid rgba(22, 58, 36, 0.25);
+            box-shadow: 0 0 36px rgba(16, 185, 129, 0.14), 0 24px 55px rgba(22, 58, 36, 0.16);
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1.12fr 0.88fr;
+            animation: authPopIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        @keyframes authPopIn {
+            0% { opacity: 0; transform: scale(0.95) translateY(14px); filter: blur(8px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+        }
+
+        @keyframes panelSlideIn {
+            0% { opacity: 0; transform: translateX(35px); filter: blur(6px); }
+            100% { opacity: 1; transform: translateX(0); filter: blur(0); }
+        }
+
+        .auth-form-side {
+            padding: 34px 36px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            z-index: 2;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fbf9 100%);
+        }
+
+        .auth-brand-top {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .auth-brand-top img {
+            height: 44px;
+            width: 44px;
+            object-fit: contain;
+            border-radius: 12px;
+            background: rgba(16, 185, 129, 0.08);
+            padding: 4px;
+            border: 1px solid rgba(22, 58, 36, 0.2);
+        }
+
+        .auth-form-side h2 {
+            margin: 0 0 5px;
+            color: #163a24;
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            text-align: left;
+        }
+
+        .auth-subtitle {
+            font-size: 12.5px;
+            color: #68756d;
+            margin: 0 0 20px;
+            text-align: left;
+        }
+
+        .auth-input-wrap {
+            position: relative;
+            margin-bottom: 13px;
+        }
+
+        .auth-input-icon {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 14px;
+            opacity: 0.75;
+            pointer-events: none;
+        }
+
+        #loginScreen .auth-input {
+            width: 100%;
+            padding: 12px 40px 12px 14px;
+            margin-bottom: 0;
+            background: #f3f6f4;
+            border: 1.5px solid #dbe4de;
+            border-radius: 12px;
+            color: #141c17;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+        }
+
+        #loginScreen .auth-input:focus {
+            border-color: #10b981;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+        }
+
+        .auth-submit-btn {
+            width: 100%;
+            padding: 12.5px;
+            margin-top: 6px;
+            border: none;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #163a24 0%, #285e3c 55%, #10b981 100%);
+            color: #ffffff;
+            font-size: 14.5px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 8px 22px rgba(22, 58, 36, 0.28);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+        }
+
+        .auth-submit-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 26px rgba(16, 185, 129, 0.38);
+            filter: brightness(1.05);
+        }
+
+        .auth-submit-btn:active { transform: scale(0.98); }
+
+        .auth-footer-links {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            font-size: 12px;
+            color: #68756d;
+            gap: 8px;
+        }
+
+        .auth-footer-links a {
+            color: #163a24;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .auth-footer-links a:hover { text-decoration: underline; }
+
+        .auth-welcome-side {
+            position: relative;
+            background: linear-gradient(135deg, #10b981 0%, #285e3c 52%, #163a24 100%);
+            clip-path: polygon(16% 0%, 100% 0%, 100% 100%, 0% 100%);
+            padding: 36px 32px 36px 52px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-end;
+            text-align: right;
+            color: #ffffff;
+            animation: panelSlideIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .auth-welcome-side::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.22), transparent 55%);
+            pointer-events: none;
+        }
+
+        .auth-welcome-side h3 {
+            margin: 0 0 10px;
+            font-size: 28px;
+            font-weight: 900;
+            line-height: 1.1;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .auth-welcome-side p {
+            margin: 0 0 16px;
+            font-size: 13px;
+            line-height: 1.5;
+            color: rgba(255, 255, 255, 0.94);
+            max-width: 235px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .auth-mode-pill {
+            position: relative;
+            z-index: 1;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            padding: 6px 13px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        @media (max-width: 720px) {
+            .auth-shell {
+                grid-template-columns: 1fr;
+                max-width: 420px;
+                min-height: auto;
+                border-radius: 22px;
+            }
+            .auth-welcome-side {
+                order: -1;
+                clip-path: polygon(0% 0%, 100% 0%, 100% 84%, 0% 100%);
+                padding: 22px 20px 32px;
+                align-items: flex-start;
+                text-align: left;
+            }
+            .auth-welcome-side h3 { font-size: 23px; }
+            .auth-welcome-side p { max-width: 100%; margin-bottom: 10px; font-size: 12px; }
+            .auth-form-side { padding: 22px 20px 24px; }
+            .auth-form-side h2 { font-size: 21px; }
+        }
+
+        .bento-surface {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            box-shadow: var(--shadow-bento);
+            transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+        }
+        .bento-surface:hover { box-shadow: var(--shadow-hover); }
+
+        .btn {
+            flex: 1;
+            padding: 8px 10px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-main);
+            color: var(--text-main);
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 12px;
+            text-align: center;
+            transition: opacity 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+        }
+        .btn:hover { opacity: 0.92; }
+        .btn-red { background: #dc2626; color: #fff; border: none; }
+        .btn-green { background: var(--accent-green); color: #fff; border: none; }
+        .btn-whatsapp { background: #10b981; color: #fff; border: none; }
+        .btn-orange {
+            background: var(--text-main);
+            color: var(--bg-card);
+            border: none;
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            transition: opacity 0.2s, background-color 0.2s, transform 0.2s;
+        }
+        .btn-orange:hover { background: var(--accent-emerald-mid); color: #fff; }
+        .btn-sm { padding: 4px 8px; font-size: 11px; flex: none; }
+        .icon-del-btn { background: none; border: none; color: #ef4444; cursor: pointer; font-weight: bold; }
+
+        .auth-select, .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid var(--border-color);
+            background: var(--bg-main);
+            color: var(--text-main);
+            border-radius: 12px;
+            font-size: 13.5px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .form-group input:focus, .form-group select:focus { border-color: var(--accent-emerald-mid); }
+
+        .sidebar {
+            width: 224px;
+            background-color: var(--bg-sidebar);
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            margin: 12px 0 12px 12px;
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 24px);
+            flex-shrink: 0;
+            z-index: 20;
+            box-shadow: var(--shadow-bento);
+            overflow-y: auto;
+            transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .sidebar-brand {
+            padding: 14px 15px;
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text-main);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .sidebar-menu { list-style: none; padding: 8px; margin: 0; }
+        .sidebar-menu li { margin-bottom: 3px; }
+        .sidebar-menu li a {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 8.5px 12px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 12.5px;
+            font-weight: 600;
+            border-radius: 14px;
+            transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+            cursor: pointer;
+        }
+        .sidebar-menu li a:hover { background-color: rgba(59, 130, 246, 0.08); color: var(--text-main); transform: translateX(2px); }
+        .sidebar-menu li a.active { background-color: var(--text-main); color: var(--bg-card); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.14); }
+        .sidebar-section-title {
+            padding: 10px 12px 4px;
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+        }
+
+        .main-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            height: 100vh;
+            overflow: hidden;
+            width: calc(100% - 236px);
+            min-width: 0;
+        }
+        .top-header {
+            background-color: var(--bg-sidebar);
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            margin: 12px auto 0;
+            padding: 8px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 54px;
+            width: calc(100% - 28px);
+            max-width: 1440px;
+            z-index: 1000;
+            gap: 8px;
+            box-shadow: var(--shadow-bento);
+            animation: fadeSlideDown 0.35s ease both;
+        }
+        .header-left, .header-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+        .header-right { margin-left: auto; z-index: 1100; }
+
+        .menu-toggle-btn, .header-chip-btn {
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            border-radius: 11px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: border-color 0.2s;
+        }
+        .menu-toggle-btn { width: 34px; height: 34px; font-size: 17px; display: none; align-items: center; justify-content: center; }
+        .header-chip-btn { padding: 5.5px 9.5px; font-size: 11px; }
+        .header-chip-btn:hover { border-color: var(--accent-emerald-mid); }
+
+        @media(max-width: 820px) {
+            .sidebar { position: fixed; left: 0; top: 0; margin: 0; border-radius: 0 22px 22px 0; height: 100vh; transform: translateX(-110%); z-index: 1500; width: 240px; }
+            .sidebar.mobile-open { transform: translateX(0); }
+            .main-wrapper { width: 100%; }
+            .top-header { margin: 10px auto 0; width: calc(100% - 20px); flex-wrap: wrap; border-radius: 18px; }
+            .menu-toggle-btn { display: flex; }
+        }
+
+        .whatsapp-badge {
+            background: rgba(16, 185, 129, 0.12);
+            color: #059669;
+            padding: 4.5px 9px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            white-space: nowrap;
+        }
+        body.dark-mode .whatsapp-badge { color: #34d399; }
+        .whatsapp-badge svg { width: 12px; height: 12px; fill: currentColor; flex-shrink: 0; }
+
+        .ai-orb-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            padding: 3.5px 10px 3.5px 4px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .ai-orb-pill:hover { border-color: #6366f1; box-shadow: 0 6px 16px rgba(99, 102, 241, 0.16); }
+        .ai-orb-sphere {
+            width: 26px; height: 26px; border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #a5b4fc, #6366f1 55%, #3730a3 100%);
+            display: flex; align-items: center; justify-content: center;
+            animation: orbFloat 3s ease-in-out infinite, orbPulse 2.4s ease-in-out infinite;
+        }
+        .ai-orb-eyes { display: flex; gap: 3px; }
+        .ai-orb-eyes span { width: 2.5px; height: 4.5px; background: #fff; border-radius: 3px; animation: blinkEye 4s infinite; }
+        .ai-orb-label { font-size: 11px; font-weight: 700; color: var(--text-main); white-space: nowrap; }
+
+        .admin-pill-container { background: var(--bg-main); border: 1px solid var(--border-color); padding: 4px 9px; border-radius: 11px; }
+        .admin-pill { color: var(--accent-emerald-mid); font-size: 11px; font-weight: 800; }
+        body.dark-mode .admin-pill { color: var(--accent-orange); }
+
+        .content-area {
+            flex: 1;
+            padding: 14px 14px 28px;
+            overflow-y: auto;
+            width: 100%;
+            max-width: 1440px;
+            margin: 0 auto;
+        }
+        .page-title-row {
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+            margin-bottom: 16px; padding: 14px 18px; animation: fadeSlideUp 0.3s ease both;
+        }
+        .page-title-row h2 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.35px; }
+        .page-title-row p { margin: 3px 0 0; font-size: 12px; color: var(--text-muted); font-weight: 500; }
+
+        .dash-stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+        @media(max-width: 1100px) { .dash-stats-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media(max-width: 520px) { .dash-stats-grid { grid-template-columns: 1fr; } }
+
+        .dash-card { padding: 15px 17px; }
+        .dash-card:hover { transform: translateY(-2px); border-color: rgba(59, 130, 246, 0.32); }
+        .dash-card.featured-emerald { background: linear-gradient(135deg, #2b603f 0%, #163a24 100%); color: #fff; border: none; }
+        .dash-card.featured-emerald .dash-card-title,
+        .dash-card.featured-emerald .dash-card-sub { color: rgba(255, 255, 255, 0.82); }
+        .dash-card.featured-emerald .dash-card-value { color: #fff; }
+        .dash-card-title { font-size: 11px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px; font-weight: 700; letter-spacing: 0.4px; }
+        .dash-card-value { font-size: 20px; font-weight: 800; margin-bottom: 3px; }
+        .dash-card-sub { font-size: 11.5px; color: var(--text-muted); font-weight: 500; }
+
+        .dash-bottom-grid { display: grid; grid-template-columns: 1.75fr 1fr; gap: 16px; align-items: start; }
+        @media(max-width: 960px) { .dash-bottom-grid { grid-template-columns: 1fr; } }
+        .dash-side-stack { display: flex; flex-direction: column; gap: 16px; }
+
+        .summary-box { padding: 18px; }
+        .summary-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-size: 14px; font-weight: 800; gap: 8px; flex-wrap: wrap; }
+        .summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        @media(max-width: 768px) { .summary-grid { grid-template-columns: repeat(2, 1fr); } }
+        .summary-item { background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 14px; padding: 12px; }
+        .summary-item-title { font-size: 10px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 5px; }
+        .summary-item-val { font-size: 15px; font-weight: 800; }
+
+        .pending-status-card { padding: 17px; border-color: rgba(59, 130, 246, 0.25); }
+        .pending-status-card:hover { transform: translateY(-2px); border-color: rgba(59, 130, 246, 0.45); }
+        .pending-total-banner {
+            display: flex; justify-content: space-between; align-items: center;
+            background: var(--bg-main); border: 1px solid var(--border-color);
+            border-radius: 14px; padding: 10px 12px; margin-bottom: 10px;
+        }
+        .pending-total-label { font-size: 10.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+        .pending-total-amount { font-size: 16px; font-weight: 800; color: var(--accent-red); }
+        .pending-count-pill {
+            font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+            background: rgba(239, 68, 68, 0.12); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.25);
+        }
+        .pending-count-pill.clean { background: rgba(16, 185, 129, 0.12); color: #059669; border-color: rgba(16, 185, 129, 0.25); }
+
+        .pending-people-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 12px; max-height: 200px; overflow-y: auto; }
+        .pending-person-row {
+            display: flex; justify-content: space-between; align-items: center; gap: 8px;
+            padding: 8px 10px; border-radius: 12px; background: var(--bg-main); border: 1px solid var(--border-color);
+            cursor: pointer; transition: transform 0.18s ease, border-color 0.18s ease;
+        }
+        .pending-person-row:hover { transform: translateX(2px); border-color: var(--accent-blue); }
+        .pending-person-name { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
+        .pending-person-sub { font-size: 10px; color: var(--text-muted); margin-top: 1px; }
+        .pending-person-amt { font-size: 12px; font-weight: 800; color: #d97706; white-space: nowrap; }
+
+        .view-list-btn {
+            width: 100%; padding: 9.5px 12px; border-radius: 13px;
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.12), rgba(22, 58, 36, 0.1));
+            color: var(--text-main); font-size: 12.5px; font-weight: 800; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.2s ease;
+        }
+        .view-list-btn:hover { background: linear-gradient(135deg, #2563eb, #163a24); color: #fff; border-color: transparent; }
+
+        .tables-grid-layout { display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 16px; }
+        .table-card { padding: 16px; }
+        .table-card:hover { transform: translateY(-2px); }
+        .table-card.occupied-card { border-color: rgba(239, 68, 68, 0.45); }
+
+        .snooker-table-banner {
+            width: 100%; height: 130px;
+            background: url('table-bg.jpg') center/100% 100% no-repeat;
+            border-radius: 16px; display: flex; align-items: center; justify-content: center;
+            margin-bottom: 12px; position: relative; border: 1px solid var(--border-color); overflow: hidden; padding: 8px;
+        }
+        .snooker-graphic {
+            width: 100%; height: 100%; background: rgba(0, 0, 0, 0.22);
+            border-radius: 11px; display: flex; align-items: center; justify-content: center; padding: 4px;
+        }
+        .club-logo-img { max-width: 95%; max-height: 100px; object-fit: contain; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.7)); }
+
+        .table-status-tag {
+            position: absolute; top: 8px; right: 8px; font-size: 10px; font-weight: 800;
+            letter-spacing: 0.4px; padding: 3.5px 9px; border-radius: 999px;
+            display: inline-flex; align-items: center; gap: 5px; z-index: 10;
+            border: 1px solid rgba(255, 255, 255, 0.2); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+        }
+        .status-available { background: #064e3b; color: #6ee7b7; }
+        .status-running { background: #7f1d1d; color: #fca5a5; }
+        .status-dot { width: 6.5px; height: 6.5px; border-radius: 50%; display: inline-block; }
+        .status-dot.available { background: #10b981; box-shadow: 0 0 6px #10b981; }
+        .status-dot.running { background: #ef4444; box-shadow: 0 0 6px #ef4444; }
+
+        .table-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .table-title-area { display: flex; align-items: center; gap: 9px; }
+        .badge {
+            width: 32px; height: 32px; border-radius: 11px; background: var(--accent-emerald-mid); color: #fff;
+            display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px;
+        }
+        .badge.gray { background: #64748b; }
+
+        .match-bill-row { display: flex; gap: 8px; margin-top: 12px; }
+        .box-section {
+            flex: 1; background: var(--bg-main); padding: 9px; border-radius: 12px;
+            display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border-color);
+        }
+        .btn-circle {
+            width: 28px; height: 28px; border-radius: 9px; border: none; background: var(--border-color);
+            color: var(--text-main); font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 15px;
+        }
+        .action-buttons { display: flex; gap: 6px; margin-top: 12px; }
+        .empty-msg { text-align: center; color: var(--text-muted); padding: 36px; grid-column: 1 / -1; }
+
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(15, 23, 18, 0.55); backdrop-filter: blur(6px);
+            display: none; justify-content: center; align-items: center; z-index: 9999; padding: 16px;
+        }
+        #customAlertModal { z-index: 100000 !important; }
+        .modal {
+            background: var(--bg-card); padding: 24px; border-radius: 22px; width: 100%; max-width: 500px;
+            max-height: 90vh; overflow-y: auto; border: 1px solid var(--border-color); color: var(--text-main);
+            box-shadow: 0 24px 50px rgba(0,0,0,0.25); animation: fadeSlideUp 0.22s ease both;
+        }
+        .modal h2 { margin-top: 0; font-size: 18px; font-weight: 800; text-align: center; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
+        .modal-footer-row { display: flex; gap: 10px; margin-top: 18px; }
+        .form-group { margin-bottom: 12px; position: relative; }
+        .form-group label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 5px; font-weight: 700; }
+        .field-hint { font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; display: block; }
+
+        .permissions-box { background: var(--bg-main); border: 1.5px solid var(--border-color); border-radius: 14px; padding: 11px 12px; margin-bottom: 12px; }
+        .permissions-box-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; font-weight: 800; color: var(--accent-emerald-mid); }
+        body.dark-mode .permissions-box-header { color: var(--accent-orange); }
+        .permission-check-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+        @media(max-width: 480px) { .permission-check-grid { grid-template-columns: 1fr; } }
+        .permission-check-item {
+            display: flex; align-items: center; gap: 7px; background: var(--bg-card);
+            border: 1px solid var(--border-color); border-radius: 10px; padding: 7px 9px;
+            font-size: 11.5px; font-weight: 600; cursor: pointer; user-select: none;
+        }
+        .permission-check-item input { width: 14px; height: 14px; margin: 0; accent-color: var(--accent-emerald-mid); cursor: pointer; }
+        .perm-badge {
+            display: inline-block; background: rgba(40, 94, 60, 0.1); color: var(--accent-emerald-mid);
+            border: 1px solid rgba(40, 94, 60, 0.22); font-size: 10px; font-weight: 700;
+            padding: 2px 6px; border-radius: 7px; margin: 2px 3px 2px 0;
+        }
+        body.dark-mode .perm-badge { color: #6ee7b7; background: rgba(16, 185, 129, 0.12); }
+
+        .suggestions-dropdown {
+            position: absolute; top: 100%; left: 0; right: 0; background: var(--bg-card);
+            border: 1px solid var(--border-color); border-radius: 12px; max-height: 150px;
+            overflow-y: auto; z-index: 999; box-shadow: 0 10px 24px rgba(0,0,0,0.2); display: none;
+        }
+        .suggestion-item {
+            padding: 9px 11px; font-size: 12.5px; cursor: pointer; border-bottom: 1px solid var(--border-color);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .suggestion-item:hover { background: rgba(40, 94, 60, 0.1); }
+
+        .game-type-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+        .game-type-card { background: var(--bg-main); border: 2px solid var(--border-color); border-radius: 14px; padding: 10px 6px; text-align: center; cursor: pointer; transition: 0.2s; }
+        .game-type-card.active { border-color: var(--accent-emerald-mid); background: rgba(40, 94, 60, 0.1); }
+        .game-type-card h4 { margin: 3px 0 2px; font-size: 12px; font-weight: 700; }
+        .game-type-card span { font-size: 10px; color: var(--text-muted); }
+
+        .custom-item-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+        .custom-item-card { background: var(--bg-main); border: 2px solid var(--border-color); border-radius: 12px; padding: 9px; text-align: center; cursor: pointer; transition: 0.2s; position: relative; }
+        .custom-item-card.active { border-color: var(--accent-emerald-mid); background: rgba(40, 94, 60, 0.12); }
+        .custom-item-card h4 { margin: 0 0 3px; font-size: 13px; }
+        .custom-item-card span { font-size: 11.5px; color: var(--accent-emerald-mid); font-weight: 800; }
+        .cart-qty-row { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 7px; }
+        .cart-qty-btn { width: 24px; height: 24px; border-radius: 7px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-main); font-weight: 800; cursor: pointer; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; }
+        .cart-qty-btn.plus { background: var(--accent-emerald-mid); color: #fff; border: none; }
+        .cart-qty-badge { position: absolute; top: -6px; right: -6px; background: var(--accent-emerald-mid); color: #fff; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 999px; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
+
+        .payment-method-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 8px; }
+        .payment-method-card {
+            background: var(--bg-main); border: 2px solid var(--border-color); border-radius: 12px;
+            padding: 9px; text-align: center; cursor: pointer; font-size: 12.5px; font-weight: 700; transition: 0.2s;
+        }
+        .payment-method-card.active { border-color: var(--accent-emerald-mid); background: rgba(40, 94, 60, 0.12); }
+
+        .discount-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+        .discount-btn.active { background: var(--text-main); color: var(--bg-card); border-color: var(--text-main); }
+
+        .calc-preview-box {
+            margin-top: 14px; font-size: 16px; font-weight: 800; color: var(--accent-emerald-mid);
+            text-align: center; background: var(--bg-main); padding: 11px; border-radius: 12px; border: 1px solid var(--border-color);
+        }
+
+        .report-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; margin-top: 8px; border: 1px solid var(--border-color); border-radius: 14px; overflow: hidden; }
+        .report-table th, .report-table td { border-bottom: 1px solid var(--border-color); padding: 9px 10px; text-align: center; }
+        .report-table th { background-color: var(--bg-main); color: var(--text-muted); font-weight: 700; text-transform: uppercase; font-size: 10.5px; }
+        .report-table tr:last-child td { border-bottom: none; }
+    </style>
+</head>
+<body id="appBody">
+
+<div id="loginScreen">
+    <div class="auth-shell">
+        <div class="auth-form-side">
+            <div class="auth-brand-top">
+                <img src="logo.png" alt="Club Logo">
+                <div>
+                    <div style="font-size:10.5px; font-weight:800; color:#10b981; text-transform:uppercase; letter-spacing:0.8px;">Club Portal</div>
+                    <div style="font-size:13.5px; font-weight:800; color:#163a24;">Snooker Club Management</div>
+                </div>
+            </div>
+
+            <h2>Login</h2>
+            <p class="auth-subtitle">Admin Email or Staff Username & Password</p>
+
+            <div class="auth-input-wrap">
+                <input type="text" id="authEmail" class="auth-input" placeholder="Admin Email or Staff Username" autocomplete="username">
+                <span class="auth-input-icon">👤</span>
+            </div>
+
+            <div class="auth-input-wrap">
+                <input type="password" id="authPassword" class="auth-input" placeholder="Password" autocomplete="current-password">
+                <span class="auth-input-icon">🔒</span>
+            </div>
+
+            <button class="auth-submit-btn" onclick="handleLogin()">Login</button>
+
+            <div class="auth-footer-links">
+                <span>Staff IDs managed by Admin</span>
+                <a href="#" onclick="handleForgotPassword(); return false;">Forgot Password?</a>
+            </div>
+        </div>
+
+        <div class="auth-welcome-side">
+            <h3>WELCOME<br>BACK!</h3>
+            <p>Manage tables, frames, timers, credits, and daily shift closings smoothly.</p>
+            <span class="auth-mode-pill">🎱 Live Club System</span>
+        </div>
+    </div>
+</div>
+
+<aside class="sidebar" id="sidebarNav">
+    <div class="sidebar-brand">
+        <div style="display: flex; align-items: center; gap: 8px; overflow: hidden;">
+            <img src="logo.png" alt="Logo" style="height: 26px; width: 26px; border-radius: 8px; object-fit: contain; flex-shrink: 0;">
+            <span id="sidebarBrandName" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px;">Double Smoker Club</span>
+        </div>
+    </div>
+    <ul class="sidebar-menu">
+        <li><a href="#" id="menuDashboard" class="active" onclick="switchTab('dashboard')"><span id="lblNavDashboard">📊 Dashboard</span></a></li>
+        <li id="navTables"><a href="#" id="menuTables" onclick="switchTab('tables')"><span id="lblNavTables">🎱 Tables</span></a></li>
+        <li id="navCredit"><a href="#" id="menuCredit" onclick="switchTab('credit')"><span id="lblNavCredit">💳 Credit</span></a></li>
+        <li id="navPlayers"><a href="#" id="menuPlayers" onclick="switchTab('players')"><span id="lblNavPlayers">👥 Players & Membership</span></a></li>
+        <li><a href="#" id="menuStaff" onclick="switchTab('staff')"><span id="lblNavStaff">👨‍💼 Staff</span></a></li>
+        <li id="navCounterSale"><a href="#" onclick="openCounterSaleModal()"><span id="lblCounterSale">📦 Counter Sale</span></a></li>
+        <li id="navReports"><a href="#" id="menuReports" onclick="switchTab('reports')"><span id="lblBillingReports">📋 Billing & Reports</span></a></li>
+        <li><a href="#" id="menuClosingHistory" onclick="switchTab('closingHistory')"><span id="lblClosingHistory">📜 Closing History</span></a></li>
+        <li id="navRateSettings"><a href="#" onclick="openRateSettingsModal()"><span id="lblRateSettings">⚙️ Rate Settings</span></a></li>
+        <li id="navClubProfile"><a href="#" onclick="openClubProfileModal()"><span id="lblClubProfile">🏢 Club Profile & Settings</span></a></li>
+        <li id="navExpense"><a href="#" onclick="openExpenseModal()"><span id="lblDailyExpense">💸 Daily Expense</span></a></li>
+        <li><a href="#" onclick="openProfileSettingsModal()"><span id="lblChangePassword">🔒 Change Password</span></a></li>
+        <div class="sidebar-section-title" id="lblPlatformSettings">Platform & Settings</div>
+        <li id="navExtraItems"><a href="#" onclick="openSettingsModal()"><span id="lblExtraItems">📦 Extra Items</span></a></li>
+        <li id="navIncomeHistory"><a href="#" onclick="openIncomeHistoryModal()"><span id="lblIncomeHistory">💵 Income History</span></a></li>
+        <li id="navResetTables"><a href="#" onclick="resetAllTables()"><span id="lblResetTables">🗑️ Reset Tables</span></a></li>
+        <li><a href="#" onclick="logoutUser()"><span id="lblLogout">🚪 Logout</span></a></li>
+    </ul>
+</aside>
+
+<div class="main-wrapper">
+    <header class="top-header">
+        <div class="header-left">
+            <button class="menu-toggle-btn" onclick="toggleSidebar()">☰</button>
+            <div class="whatsapp-badge">
+                <svg viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+                +92-3225404239
+            </div>
+            <div class="ai-orb-pill" onclick="showAiClubPulse()" title="Tap for AI Club Live Pulse">
+                <div class="ai-orb-sphere"><div class="ai-orb-eyes"><span></span><span></span></div></div>
+                <span class="ai-orb-label">AI Pulse</span>
+            </div>
+        </div>
+        <div class="header-right">
+            <span id="loggedUserEmailDisplay" style="font-size: 11px; color: var(--accent-emerald-mid); font-weight: 700;"></span>
+            <div class="admin-pill-container"><span class="admin-pill" id="userRolePill">Admin</span></div>
+            <button class="header-chip-btn" onclick="toggleLanguage()" id="langToggleBtn">اردو / EN</button>
+            <button class="header-chip-btn" onclick="toggleThemeMode()" id="themeToggleBtn">🌙 Mode</button>
+            <span id="liveClock" style="font-size:11px; color:var(--text-muted); font-weight:600; margin-left:2px;">12:18 PM</span>
+        </div>
+    </header>
+
+    <main class="content-area" id="app"></main>
+</div>
+
+<!-- Modals -->
+<div class="modal-overlay" id="addTableModal">
+    <div class="modal">
+        <h2>Add New Snooker Table</h2>
+        <div class="form-group">
+            <label>Table name or number</label>
+            <input type="text" id="tableNameInput" value="Table - 1">
+        </div>
+        <div class="form-group">
+            <label>Game type</label>
+            <div class="game-type-grid">
+                <div class="game-type-card active" id="addGameTypeSingle" onclick="selectAddTableGameType('single')"><h4>Single Frame</h4><span>Per frame</span></div>
+                <div class="game-type-card" id="addGameTypeCentury" onclick="selectAddTableGameType('century')"><h4>Century</h4><span>Century game</span></div>
+                <div class="game-type-card" id="addGameTypeMinute" onclick="selectAddTableGameType('minute')"><h4>Per Minute</h4><span>Per minute</span></div>
+            </div>
+        </div>
+        <div class="modal-footer-row">
+            <button class="btn" onclick="closeModal('addTableModal')">Cancel</button>
+            <button class="btn-orange" style="flex:1;" onclick="saveNewTable()">Add Table</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="startSessionModal">
+    <div class="modal" style="max-width: 400px; text-align: center;">
+        <h2 id="startModalTitle" style="border-bottom:none; padding-bottom:0;">Table 1 – Start Session</h2>
+        <p style="color: var(--text-muted); font-size: 13.5px; margin: 14px 0 22px;">Do you want to start this table session now?</p>
+        <div class="modal-footer-row">
+            <button class="btn" onclick="closeModal('startSessionModal')">Cancel</button>
+            <button class="btn-orange" style="flex:1;" onclick="confirmStartSession()">Start Session</button>
+        </div>
+    </div>
+</div>
+
+<!-- Updated Counter Sale Modal (Customer Name + Multi-Select Cart + Pending Amount Button) -->
+<div class="modal-overlay" id="counterSaleModal">
+    <div class="modal">
+        <h2>📦 Counter Extra Sale</h2>
+        <div class="form-group">
+            <label>Customer / Player Name</label>
+            <input type="text" id="counterBuyerName" placeholder="Enter customer / player name (optional for Cash)" oninput="handleGeneralNameSuggest(this.value, 'counterNameSuggestions', 'counterBuyerName')">
+            <div id="counterNameSuggestions" class="suggestions-dropdown"></div>
+        </div>
+        <div class="form-group">
+            <label>Select Items (Tap to add multiple items)</label>
+            <div id="counterItemGridContainer" class="custom-item-grid"></div>
+        </div>
+        <div id="counterCartSummary" class="calc-preview-box" style="margin-top:8px; margin-bottom:12px; font-size:14px;">Selected: 0 item(s) | Total: Rs 0</div>
+        <div class="form-group">
+            <label>Payment Method</label>
+            <div class="payment-method-grid">
+                <div class="payment-method-card active" onclick="selectCounterPayment('Cash', this)">💵 Cash</div>
+                <div class="payment-method-card" onclick="selectCounterPayment('EasyPaisa', this)">🟢 EasyPaisa</div>
+                <div class="payment-method-card" onclick="selectCounterPayment('JazzCash', this)">🟠 JazzCash</div>
+                <div class="payment-method-card" onclick="selectCounterPayment('Bank transfer', this)">🏦 Bank transfer</div>
+            </div>
+            <div class="payment-method-card" onclick="selectCounterPayment('Add to credit', this)" style="border-color: var(--accent-red); color: var(--accent-red);">💳 Add to credit</div>
+        </div>
+        <div class="modal-footer-row" style="flex-wrap: wrap;">
+            <button class="btn" style="min-width:80px;" onclick="closeModal('counterSaleModal')">Cancel</button>
+            <button class="btn" style="background:#f59e0b; color:#fff; border:none; min-width:125px;" onclick="confirmCounterSale('pending')">⏳ Save Pending</button>
+            <button class="btn-orange" style="flex:1; min-width:130px;" onclick="confirmCounterSale('complete')">Complete Sale</button>
+        </div>
+    </div>
+</div>
+
+<!-- Updated Select Extra Modal for Table Session (Customer Name + Multi-Select Cart) -->
+<div class="modal-overlay" id="selectExtraModal">
+    <div class="modal">
+        <h2>📦 Add Extra Items to Table</h2>
+        <div class="form-group">
+            <label>Player / Person Name (Optional)</label>
+            <input type="text" id="tableExtraBuyerName" placeholder="e.g. Ali / Walk-in" oninput="handleGeneralNameSuggest(this.value, 'tableExtraNameSuggestions', 'tableExtraBuyerName')">
+            <div id="tableExtraNameSuggestions" class="suggestions-dropdown"></div>
+        </div>
+        <div class="form-group">
+            <label>Select Items (Tap to add multiple items)</label>
+            <div id="tableExtraItemGridContainer" class="custom-item-grid"></div>
+        </div>
+        <div id="tableExtraCartSummary" class="calc-preview-box" style="margin-top:8px; margin-bottom:10px; font-size:14px;">Selected: 0 item(s) | Total: Rs 0</div>
+        <div class="modal-footer-row">
+            <button class="btn" onclick="closeModal('selectExtraModal')">Cancel</button>
+            <button class="btn-orange" style="flex:1;" onclick="confirmTableExtraSale()">Add Selected to Table</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="profileSettingsModal">
+    <div class="modal">
+        <h2>🔒 Change Password</h2>
+        <div class="form-group"><label>Old Password</label><input type="password" id="profileOldPassword" placeholder="Enter current old password"></div>
+        <div class="form-group"><label>New Password (min 6 characters)</label><input type="password" id="profileNewPassword" placeholder="Enter new password"></div>
+        <div class="modal-footer-row">
+            <button class="btn" onclick="closeModal('profileSettingsModal')">Cancel</button>
+            <button class="btn-orange" style="flex:1;" onclick="updateCustomerPasswordOnly()">Save Password</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="rateSettingsModal">
+    <div class="modal">
+        <h2>⚙️ Update Club Rates</h2>
+        <div class="form-group"><label>Single Frame Rate (Rs)</label><input type="number" id="globalSingleRateInput" value="300"></div>
+        <div class="form-group"><label>Century Rate (Rs / Minute)</label><input type="number" id="globalCenturyRateInput" value="5"></div>
+        <div class="form-group"><label>Per Minute Rate (Rs / Minute)</label><input type="number" id="globalMinuteRateInput" value="5"></div>
+        <div class="modal-footer-row">
+            <button class="btn" onclick="closeModal('rateSettingsModal')">Cancel</button>
+            <button class="btn-orange" style="flex:1;" onclick="saveGlobalRates()">Save Rates</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="clubProfileModal">
+    <div class="modal">
+        <h2>🏢 Club Profile & Settings</h2>
+        <div class="form-group"><label>Club Name</label><input type="text" id="clubNameInput" placeholder="e.g. Double Smoker Club"></div>
+        <div class="form-group">
+            <label>Theme Mode</label>
+            <select id="clubThemeSelect">
+                <option value="light">Light Bento Mode (Default)</option>
+                <option value="dark">Dark Mode</option>
+            </select>
+        </div>
+        <div class="modal-footer-row">
+            <button class="btn" onclick="closeModal('clubProfileModal')">Cancel</button>
+            <button class="btn-orange" style="flex:1;" onclick="saveClubProfile()">Save Changes</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="addStaffModal">
+    <div class="modal">
+        <h2>👨‍💼 Add Staff Member & Access</h2>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div class="form-group">
+                <label>Role</label>
+                <select id="staffRoleInput" onchange="applyRolePresetPermissions(this.value)">
+                    <option value="Counter Staff">Counter Staff</option>
+                    <option value="Manager">Manager</option>
+                </select>
+            </div>
+            <div class="form-group"><label>Staff Name *</label><input type="text" id="staffNameInput" placeholder="Enter staff name"></div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div class="form-group"><label>Phone Number</label><input type="text" id="staffPhoneInput" placeholder="03xx-xxxxxxx"></div>
+            <div class="form-group"><label>Username (Login ID) *</label><input type="text" id="staffUsernameInput" placeholder="e.g. wakas456"></div>
+        </div>
+        <div class="form-group"><label>Password (min 6 chars) *</label><input type="password" id="staffPasswordInput" placeholder="Enter password"></div>
+
+        <div class="permissions-box">
+            <div class="permissions-box-header">
+                <span>🔐 Select Access Permissions for Staff</span>
+                <span style="display:flex; gap:8px; font-size:11px;">
+                    <a href="#" onclick="setAllStaffPermissions(true); return false;" style="color:var(--accent-emerald-mid); text-decoration:none;">Select All</a>
+                    <a href="#" onclick="setAllStaffPermissions(false); return false;" style="color:var(--accent-red); text-decoration:none;">Clear All</a>
+                </span>
+            </div>
+            <div class="permission-check-grid">
+                <label class="permission-check-item"><input type="checkbox" id="permManageTables" checked><span>🎱 Tables & Sessions</span></label>
+                <label class="permission-check-item"><input type="checkbox" id="permViewReports" checked><span>📋 Billing & Reports</span></label>
+                <label class="permission-check-item"><input type="checkbox" id="permHandleSalesAndCredit" checked><span>💳 Counter, Credit & Expense</span></label>
+                <label class="permission-check-item"><input type="checkbox" id="permManagePlayers"><span>👥 Players & Membership</span></label>
+                <label class="permission-check-item"><input type="checkbox" id="permManageStaff"><span>👨‍💼 Add / Manage Staff IDs</span></label>
+                <label class="permission-check-item"><input type="checkbox" id="permDeleteRecords"><span>🗑️ Delete Bills / Records</span></label>
+                <label class="permission-check-item" style="grid-column: 1 / -1;"><input type="checkbox" id="permManageSettings"><span>⚙️ Club & Rate Settings</span></label>
+            </div>
+        </div>
+
+        <div class="modal-footer-row">
+            <button class="btn" onclick="closeModal('addStaffModal')">Cancel</button>
+            <button class="btn-orange" style="flex:1;" onclick="saveNewStaffMember()">Save Staff & Access</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="expenseModal">
+    <div class="modal">
+        <h2>💸 Daily Expenses</h2>
+        <div class="form-group"><label>Expense Reason / Item Name</label><input type="text" id="expenseNameInput" placeholder="e.g. Electricity bill, Tea, Cleaning"></div>
+        <div class="form-group"><label>Amount (Rs)</label><input type="number" id="expenseAmountInput" placeholder="0"></div>
+        <button class="btn-orange" style="margin-bottom:14px;" onclick="saveDailyExpense()">+ Add Expense</button>
+        <span class="field-hint" style="margin-bottom:6px;">Today's Expense Records</span>
+        <div style="max-height: 180px; overflow-y: auto; margin-bottom: 14px;" id="expenseListContainer"></div>
+        <button class="btn" style="width:100%;" onclick="closeModal('expenseModal')">Close</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="invoiceModal">
+    <div class="modal" style="max-width: 440px; background: #fff; color: #1e293b;">
+        <div id="invoiceContentArea"></div>
+        <div class="modal-footer-row">
+            <button class="btn" style="background: #e2e8f0; color: #334155; border: none;" onclick="closeModal('invoiceModal')">Close</button>
+            <button class="btn-orange" style="flex: 1;" onclick="window.print()">🖨️ Print Bill</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="settingsModal">
+    <div class="modal">
+        <h2>Manage Extra Items</h2>
+        <div class="form-group">
+            <label>Add New Extra Item</label>
+            <input type="text" id="newExtraName" placeholder="Item Name (e.g. Cig, Water, Tea)" style="margin-bottom:8px;">
+            <input type="number" id="newExtraPrice" placeholder="Price in Rs" style="margin-bottom:8px;">
+            <button class="btn-orange" onclick="addNewGlobalExtra()">Add to List</button>
+        </div>
+        <hr style="border:0; border-top:1px solid var(--border-color); margin:14px 0;">
+        <span class="field-hint" style="margin-bottom:6px;">Existing Extras</span>
+        <div id="globalExtrasList" style="max-height: 150px; overflow-y: auto; margin-bottom: 14px;"></div>
+        <button class="btn" style="width:100%;" onclick="closeModal('settingsModal')">Close</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="incomeHistoryModal">
+    <div class="modal">
+        <h2>Daily Income History</h2>
+        <div id="incomeRecordsList" style="max-height: 250px; overflow-y: auto; margin-bottom: 14px;"></div>
+        <div style="display: flex; gap: 10px;">
+            <button class="btn btn-red" onclick="clearIncomeHistory()">Clear Income</button>
+            <button class="btn" onclick="closeModal('incomeHistoryModal')">Close</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="endSessionModal">
+    <div class="modal" style="max-width: 480px;">
+        <h2>End Session & Billing</h2>
+        <div id="endSessionContent" style="margin-bottom: 14px;"></div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn" style="flex: 1; min-width: 85px;" onclick="closeEndSessionModal()">Cancel</button>
+            <button class="btn" style="background: #f59e0b; color: #fff; border:none; flex: 1; min-width: 110px;" onclick="promptEndSession('pending')">⏳ Save Pending</button>
+            <button class="btn btn-green" style="flex: 1; min-width: 90px;" onclick="promptEndSession('continue')">Continue</button>
+            <button class="btn btn-red" style="flex: 1; min-width: 70px;" onclick="promptEndSession('end')">End</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="settlePendingModal">
+    <div class="modal" style="max-width: 480px;">
+        <h2>Settle Pending Draft Bill</h2>
+        <div id="settlePendingContent" style="margin-bottom: 14px;"></div>
+        <div class="modal-footer-row">
+            <button class="btn" style="flex: 1;" onclick="closeModal('settlePendingModal')">Cancel</button>
+            <button class="btn-orange" style="flex: 1;" onclick="confirmSettlePendingBill()">Collect & Complete</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="convertPendingCreditModal">
+    <div class="modal" style="max-width: 400px;">
+        <h2>Move to Credit Account</h2>
+        <div class="form-group">
+            <label>Customer Name for Credit</label>
+            <input type="text" id="convertCreditCustomerName" placeholder="Enter customer name" oninput="handleCreditNameInput(this.value)">
+            <div id="convertCreditSuggestions" class="suggestions-dropdown"></div>
+        </div>
+        <div class="modal-footer-row">
+            <button class="btn" onclick="closeModal('convertPendingCreditModal')">Cancel</button>
+            <button class="btn-orange" style="flex:1;" onclick="confirmConvertPendingCredit()">Save to Credit</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="customerCreditHistoryModal">
+    <div class="modal" style="max-width: 500px;">
+        <h2 id="historyModalTitle">📜 Customer Credit History</h2>
+        <div id="customerCreditHistoryContent" style="max-height: 300px; overflow-y: auto; margin-bottom: 14px;"></div>
+        <button class="btn" style="width:100%;" onclick="closeModal('customerCreditHistoryModal')">Close</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="customAlertModal">
+    <div class="modal" style="max-width: 400px; text-align: center;">
+        <h2 id="customAlertTitle" style="color: var(--accent-emerald-mid); border-bottom: none; padding-bottom: 0; margin-bottom: 8px;">Notice</h2>
+        <p id="customAlertMessage" style="font-size: 13.5px; margin: 14px 0 22px; line-height: 1.5;"></p>
+        <div style="display: flex; gap: 10px;">
+            <button class="btn" id="customAlertCancelBtn" style="display:none;" onclick="closeCustomAlert()">No</button>
+            <button class="btn-orange" id="customAlertOkBtn" style="flex:1;" onclick="handleCustomAlertOk()">Yes</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function() {
+            navigator.serviceWorker.register('sw.js').catch(function(err) { console.log('SW error:', err); });
+        });
+    }
+
+    firebase.initializeApp({
+        apiKey: "AIzaSyDblHYGkZUsqB1pdB5Q0HMAVWlBWuu8sTc",
+        authDomain: "aa-snooker-management.firebaseapp.com",
+        projectId: "aa-snooker-management",
+        storageBucket: "aa-snooker-management.firebasestorage.app",
+        messagingSenderId: "1079499414774",
+        appId: "1:1079499414774:web:69cf7b76319598840620d7",
+        measurementId: "G-VJEH40YFYH"
+    });
+
+    var auth = firebase.auth();
+    var db = firebase.firestore();
+    db.enablePersistence().catch(function(err) { console.log('Persistence error:', err); });
+
+    var currentUserUid = null, ownerUid = null, currentTab = 'dashboard';
+    var isUserStaff = false, loggedInStaffName = "", currentLang = 'en';
+    var clubName = "Double Smoker Club", currentTheme = "light", isShiftActive = false;
+
+    var currentStaffPermissions = {
+        canManageTables: true, canViewReports: true, canHandleSalesAndCredit: true,
+        canManagePlayers: false, canManageStaff: false, canDeleteRecords: false, canManageSettings: false
+    };
+
+    var tables = [], creditList = [], pendingBillsList = [], playersList = [];
+    var staffList = [], staffActivityLogs = [], expenseRecords = [], incomeRecords = [];
+    var sessionReports = [], dailyClosings = [];
+    var globalExtras = [{ name: 'Cig', price: 15 }, { name: 'Water', price: 20 }, { name: 'Tea', price: 30 }];
+    var clubRates = { single: 300, century: 5, minute: 5 };
+
+    var newTableGameType = 'single', selectedTableIndex = null, selectedPendingBillIndex = null;
+    var customConfirmCallback = null;
+    var counterCart = {}, tableExtraCart = {};
+    var currentDiscountType = 'none', selectedPaymentMethod = 'Cash', selectedCounterPaymentMethod = 'Cash';
+
+    function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    function nowStamp() {
+        var now = new Date();
+        return {
+            now: now,
+            rawDate: now.toISOString().split('T')[0],
+            dateStr: now.toLocaleDateString() + ' ' + format12HourTimeFromDate(now)
+        };
+    }
+
+    function isTodayRecord(rec) {
+        var todayStr = new Date().toLocaleDateString();
+        var todayRaw = new Date().toISOString().split('T')[0];
+        var d = rec.date || rec.dateStr || '';
+        return d.includes(todayStr) || rec.rawDate === todayRaw;
+    }
+
+    function calculateDiscountedTotal(baseAmount, discountInputId) {
+        var disc = 0;
+        if (currentDiscountType === '10%') disc = baseAmount * 0.10;
+        else if (currentDiscountType === '20%') disc = baseAmount * 0.20;
+        else if (currentDiscountType === 'custom') {
+            var inp = document.getElementById(discountInputId);
+            disc = parseFloat(inp ? inp.value : 0) || 0;
+        }
+        var finalTotal = Math.max(0, Math.round(baseAmount - disc));
+        return { discountAmount: Math.round(disc), finalTotal: finalTotal };
+    }
+
+    function upsertPendingCredit(customerName, amount, dateStr) {
+        var idx = creditList.findIndex(function(c) {
+            return c.status === 'Pending' && c.name.toLowerCase() === customerName.toLowerCase();
+        });
+        if (idx !== -1) {
+            if (!creditList[idx].history) {
+                creditList[idx].history = [{ date: creditList[idx].date, amount: creditList[idx].amount }];
+            }
+            creditList[idx].amount += amount;
+            creditList[idx].history.push({ date: dateStr, amount: amount });
+        } else {
+            creditList.push({
+                name: customerName, amount: amount, date: dateStr, status: 'Pending',
+                history: [{ date: dateStr, amount: amount }]
+            });
+        }
+    }
+
+    function getDefaultPermissionsForRole(role) {
+        return {
+            canManageTables: true,
+            canViewReports: true,
+            canHandleSalesAndCredit: true,
+            canManagePlayers: role === 'Manager',
+            canManageStaff: false,
+            canDeleteRecords: false,
+            canManageSettings: false
+        };
+    }
+
+    function hasPermission(permKey) {
+        return !isUserStaff || Boolean(currentStaffPermissions && currentStaffPermissions[permKey]);
+    }
+
+    function getPermissionLabels(perms) {
+        var p = perms || {};
+        var map = [
+            ['canManageTables', 'Tables'], ['canViewReports', 'Billing & Reports'],
+            ['canHandleSalesAndCredit', 'Counter/Credit/Expense'], ['canManagePlayers', 'Players'],
+            ['canManageStaff', 'Add Staff'], ['canDeleteRecords', 'Delete Records'],
+            ['canManageSettings', 'Settings']
+        ];
+        return map.filter(function(m) { return p[m[0]]; }).map(function(m) { return m[1]; });
+    }
+
+    function syncActiveStaffSessionPermissions() {
+        if (!isUserStaff) {
+            currentStaffPermissions = {
+                canManageTables: true, canViewReports: true, canHandleSalesAndCredit: true,
+                canManagePlayers: true, canManageStaff: true, canDeleteRecords: true, canManageSettings: true
+            };
+            return;
+        }
+        var matched = staffList.find(function(st) { return st.name === loggedInStaffName; });
+        currentStaffPermissions = matched && matched.permissions
+            ? Object.assign({}, getDefaultPermissionsForRole(matched.role), matched.permissions)
+            : getDefaultPermissionsForRole('Counter Staff');
+    }
+
+    var dict = {
+        en: {
+            dashboard: "Dashboard", tables: "Tables", credit: "Credit", players: "Players & Membership",
+            staff: "Staff", counterSale: "Counter Sale", billingReports: "Billing & Reports",
+            rateSettings: "Rate Settings", clubProfile: "Club Profile & Settings", dailyExpense: "Daily Expense",
+            closingHistory: "Closing History", changePassword: "Change Password", platformSettings: "Platform & Settings",
+            extraItems: "Extra Items", incomeHistory: "Income History", resetTables: "Reset Tables", logout: "Logout",
+            admin: "Admin", staffRole: "Staff", todaysSales: "Today's sales", activeTables: "Active tables",
+            pendingCredits: "Pending credits", netProfit: "Net profit", invoices: "invoices", free: "free",
+            accountsOwing: "accounts owing", cashProfit: "Cash profit", todaysBusinessSummary: "Today's business summary",
+            totalGames: "Total Games", singleSales: "Single Sales", perMinuteSales: "Per Minute Sales",
+            activeTablesBill: "Active Tables Bill", collectedCashIn: "Collected (Cash In)", expenses: "Expenses",
+            shiftAndCash: "Shift & cash",
+            startShiftDesc: "Start a shift when opening the counter — track cash, expenses, and close the day with an automatic summary.",
+            startShiftBtn: "▶ Start Shift", closeShiftBtn: "⏹ Shift Closing",
+            tableManagementTitle: "Table Management", tableManagementSub: "Control running sessions and billing",
+            newTableBtn: "+ New Table", running: "RUNNING", available: "AVAILABLE", frames: "Frames",
+            bill: "Bill", startSessionBtn: "Start Session", noTablesMsg: "No tables yet. Tap \"+ New Table\" to create.",
+            creditManagementTitle: "Credit Management", creditManagementSub: "Record and manage customer credits/dues",
+            addNewCreditTitle: "💳 Add New Credit Entry", customerName: "Customer Name", amountRs: "Amount (Rs)",
+            addCreditBtn: "+ Add Credit", creditLedgerTitle: "📋 Credit Records Ledger", noCreditMsg: "No credit records found.",
+            status: "Status", actions: "Actions", settleBtn: "Pay", playersTitle: "Players & Membership Directory",
+            playersSub: "Manage club members and player accounts", addNewPlayerTitle: "➕ Add New Player / Member",
+            playerName: "Player Name", phone: "Phone Number", membershipType: "Membership Type",
+            addPlayerBtn: "Add Player", registeredPlayersTitle: "👥 Registered Players & Members",
+            noPlayersMsg: "No players added yet.", staffTitle: "Staff Management",
+            staffSub: "Manage staff accounts, permissions and login activity", addStaffBtn: "+ Add staff",
+            staffListTitle: "👨‍💼 Staff Members List", noStaffMsg: "No staff added yet. Click \"+ Add staff\" to create one.",
+            role: "Role", loginUsername: "Login (Username)", staffHistoryTitle: "📜 Staff Login & Activity Tracking History",
+            noStaffHistoryMsg: "No staff login/activity records found yet.", lightStatus: "Light Status",
+            onActive: "ON (Active)", off: "OFF", time: "Time", extrasOnTable: "Extras on Table",
+            extraBtn: "+ Extra", cancel: "Cancel", whatsapp: "WhatsApp"
+        },
+        ur: {
+            dashboard: "ڈیش بورڈ", tables: "ٹیبلز", credit: "کریڈٹ", players: "پلیئرز اور ممبرشپ",
+            staff: "اسٹاف", counterSale: "کاؤنٹر سیل", billingReports: "بلنگ اور رپورٹس",
+            rateSettings: "ریٹ کی سیٹنگس", clubProfile: "کلوب پروفائل اور سیٹنگس", dailyExpense: "روزانہ کے اخراجات",
+            closingHistory: "کلوزنگ ہسٹری", changePassword: "پاس ورڈ تبدیل کریں", platformSettings: "پلیٹ فارم اور سیٹنگس",
+            extraItems: "اضافی اشیاء", incomeHistory: "آمدنی کی ہسٹری", resetTables: "ٹیبلز ری سیٹ کریں", logout: "لاگ آؤٹ",
+            admin: "ایڈمن", staffRole: "اسٹاف", todaysSales: "آج کی کل فروخت", activeTables: "چل رہی ٹیبلز",
+            pendingCredits: "بقیہ کریڈٹس", netProfit: "خالص منافع", invoices: "انوائسز", free: "خالی",
+            accountsOwing: "اکاؤنٹس بقایا", cashProfit: "نقد منافع", todaysBusinessSummary: "آج کا کاروباری خلاصہ",
+            totalGames: "کل گیمز", singleSales: "سنگل سیلز", perMinuteSales: "پر منٹ سیلز",
+            activeTablesBill: "چل رہی ٹیبلز کا بل", collectedCashIn: "وصول شدہ رقم", expenses: "اخراجات",
+            shiftAndCash: "شفٹ اور کیش",
+            startShiftDesc: "کاؤنٹر کھولتے وقت شفٹ شروع کریں — کیش، اخراجات ٹریک کریں اور خودکار خلاصے کے ساتھ دن بند کریں۔",
+            startShiftBtn: "▶ شفٹ شروع کریں", closeShiftBtn: "⏹ شفٹ کلوزنگ",
+            tableManagementTitle: "ٹیبل مینجمنٹ", tableManagementSub: "رننگ سیشنز اور بلنگ کنٹرول کریں",
+            newTableBtn: "+ نئی ٹیبل", running: "جاری ہے", available: "خالی ہے", frames: "فریمز",
+            bill: "بل", startSessionBtn: "سیشن شروع کریں", noTablesMsg: "کوئی ٹیبل موجود نہیں ہے۔",
+            creditManagementTitle: "کریڈٹ مینجمنٹ", creditManagementSub: "گاہکوں کے کریڈٹ اور بقایاجات کا ریکارڈ رکھیں",
+            addNewCreditTitle: "💳 نیا کریڈٹ درج کریں", customerName: "گاہک کا نام", amountRs: "رقم (روپے)",
+            addCreditBtn: "+ کریڈٹ شامل کریں", creditLedgerTitle: "📋 کریڈٹ ریکارڈز لیجر", noCreditMsg: "کوئی کریڈٹ ریکارڈ نہیں ملا۔",
+            status: "حالت", actions: "عمل", settleBtn: "Pay", playersTitle: "پلیئرز اور ممبرشپ ڈائریکٹری",
+            playersSub: "کلب ممبرز اور پلیئرز کے اکاؤنٹس کا نظم کریں", addNewPlayerTitle: "➕ نیا پلیئر / ممبر شامل کریں",
+            playerName: "پلیئر کا نام", phone: "فون نمبر", membershipType: "ممبرشپ کی قسم",
+            addPlayerBtn: "پلیئر شامل کریں", registeredPlayersTitle: "👥 رجسٹرڈ پلیئرز اور ممبرز",
+            noPlayersMsg: "ابھی تک کوئی پلیئر شامل نہیں کیا گیا۔", staffTitle: "اسٹاف مینجمنٹ",
+            staffSub: "اسٹاف اکاؤنٹس، رولز اور لاگ ان ہسٹری کا نظم کریں", addStaffBtn: "+ اسٹاف شامل کریں",
+            staffListTitle: "👨‍💼 اسٹاف ممبرز کی فہرست", noStaffMsg: "ابھی تک کوئی اسٹاف شامل نہیں کیا گیا۔",
+            role: "رول", loginUsername: "لاگ ان (یوزر نیم)", staffHistoryTitle: "📜 اسٹاف لاگ ان اور ایکٹیویٹی ہسٹری",
+            noStaffHistoryMsg: "ابھی تک کوئی اسٹاف لاگ ان ریکارڈ نہیں ملا۔", lightStatus: "لائٹ کی حالت",
+            onActive: "آن (جاری)", off: "بند", time: "وقت", extrasOnTable: "ٹیبل پر اضافی اشیاء",
+            extraBtn: "+ اضافی آئٹم", cancel: "منسوخ", whatsapp: "واٹس ایپ"
+        }
+    };
+
+    function showAiClubPulse() {
+        var activeCount = tables.filter(function(t) { return t.occupied; }).length;
+        var todaySales = incomeRecords.filter(isTodayRecord).reduce(function(s, r) { return s + r.amount; }, 0);
+        var pendingSum = getTotalPendingAmount();
+        showCustomAlert("✨ AI Club Live Pulse", "Shift: " + (isShiftActive ? "ACTIVE" : "CLOSED") + " • Active Tables: " + activeCount + "/" + tables.length + " • Today's Sales: Rs " + todaySales + " • Pending Due: Rs " + pendingSum);
+    }
+
+    function toggleLanguage() {
+        currentLang = currentLang === 'en' ? 'ur' : 'en';
+        updateClubNameUI();
+        render();
+    }
+
+    function toggleThemeMode() {
+        currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        updateClubNameUI();
+        saveData();
+    }
+
+    function updateClubNameUI() {
+        document.getElementById('sidebarBrandName').innerText = clubName;
+        document.getElementById('pageTitle').innerText = clubName + " Management";
+
+        var isDark = currentTheme === 'dark';
+        document.getElementById('appBody').classList.toggle('dark-mode', isDark);
+        document.getElementById('themeToggleBtn').innerText = isDark ? '☀️ Light' : '🌙 Dark';
+
+        var t = dict[currentLang];
+        var navMap = {
+            lblNavDashboard: "📊 " + t.dashboard, lblNavTables: "🎱 " + t.tables,
+            lblNavCredit: "💳 " + t.credit, lblNavPlayers: "👥 " + t.players,
+            lblNavStaff: "👨‍💼 " + t.staff, lblCounterSale: "📦 " + t.counterSale,
+            lblBillingReports: "📋 " + t.billingReports, lblClosingHistory: "📜 " + t.closingHistory,
+            lblRateSettings: "⚙️ " + t.rateSettings, lblClubProfile: "🏢 " + t.clubProfile,
+            lblDailyExpense: "💸 " + t.dailyExpense, lblChangePassword: "🔒 " + t.changePassword,
+            lblPlatformSettings: t.platformSettings, lblExtraItems: "📦 " + t.extraItems,
+            lblIncomeHistory: "💵 " + t.incomeHistory, lblResetTables: "🗑️ " + t.resetTables,
+            lblLogout: "🚪 " + t.logout
+        };
+        Object.keys(navMap).forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el) el.innerText = navMap[id];
+        });
+
+        document.getElementById('userRolePill').innerText = isUserStaff ? t.staffRole : t.admin;
+        var staffRestrictedIds = ['navTables', 'navCredit', 'navPlayers', 'navCounterSale', 'navReports', 'navExpense', 'navRateSettings', 'navClubProfile', 'navExtraItems', 'navResetTables'];
+        var permById = {
+            navTables: 'canManageTables', navCredit: 'canHandleSalesAndCredit', navPlayers: 'canManagePlayers',
+            navCounterSale: 'canHandleSalesAndCredit', navReports: 'canViewReports', navExpense: 'canHandleSalesAndCredit',
+            navRateSettings: 'canManageSettings', navClubProfile: 'canManageSettings', navExtraItems: 'canManageSettings',
+            navResetTables: 'canDeleteRecords'
+        };
+
+        staffRestrictedIds.forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el) el.style.display = isUserStaff ? (hasPermission(permById[id]) ? 'block' : 'none') : 'block';
+        });
+        var incEl = document.getElementById('navIncomeHistory');
+        if (incEl) incEl.style.display = isUserStaff ? 'none' : 'block';
+    }
+
+    function showCustomAlert(title, message) {
+        document.getElementById('customAlertTitle').innerText = title;
+        document.getElementById('customAlertMessage').innerText = message;
+        document.getElementById('customAlertCancelBtn').style.display = 'none';
+        document.getElementById('customAlertOkBtn').innerText = currentLang === 'ur' ? 'ٹھیک ہے' : 'OK';
+        customConfirmCallback = null;
+        openModal('customAlertModal');
+    }
+
+    function showCustomConfirm(title, message, callback) {
+        document.getElementById('customAlertTitle').innerText = title;
+        document.getElementById('customAlertMessage').innerText = message;
+        document.getElementById('customAlertCancelBtn').style.display = 'block';
+        document.getElementById('customAlertCancelBtn').innerText = currentLang === 'ur' ? 'نہیں' : 'No';
+        document.getElementById('customAlertOkBtn').innerText = currentLang === 'ur' ? 'ہاں' : 'Yes';
+        customConfirmCallback = callback;
+        openModal('customAlertModal');
+    }
+
+    function handleCustomAlertOk() {
+        if (customConfirmCallback) customConfirmCallback();
+        closeCustomAlert();
+    }
+
+    function closeCustomAlert() {
+        closeModal('customAlertModal');
+        customConfirmCallback = null;
+    }
+
+    function format12HourTimeFromDate(d) {
+        var h = d.getHours(), m = d.getMinutes(), ampm = h >= 12 ? 'PM' : 'AM';
+        h = h % 12 || 12;
+        return h + ':' + (m < 10 ? '0' + m : m) + ' ' + ampm;
+    }
+
+    function formatTime(sec) {
+        var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+        return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+    }
+
+    setInterval(function() {
+        var now = new Date();
+        var clockEl = document.getElementById('liveClock');
+        if (clockEl) {
+            var s = now.getSeconds();
+            clockEl.innerText = format12HourTimeFromDate(now).replace(' ', ':' + (s < 10 ? '0' + s : s) + ' ');
+        }
+
+        var anyRunning = false;
+        tables.forEach(function(t, i) {
+            if (t.occupied && !t.timeFrozen && !t.isPaused) {
+                t.seconds++;
+                anyRunning = true;
+                var timerEl = document.getElementById('tableTimer_' + i);
+                if (timerEl) timerEl.innerText = formatTime(t.seconds);
+                var billEl = document.getElementById('tableLiveBill_' + i);
+                if (billEl && t.gameType !== 'single') {
+                    var extrasSum = t.extras.reduce(function(sum, item) { return sum + item.price; }, 0);
+                    var rate = t.gameType === 'century' ? (clubRates.century || 5) : clubRates.minute;
+                    billEl.innerText = 'Rs ' + (Math.max(1, Math.ceil(t.seconds / 60)) * rate + extrasSum);
+                }
+            }
+        });
+        if (anyRunning) saveLocalCacheOnly();
+    }, 1000);
+
+    function toggleSidebar() {
+        document.getElementById('sidebarNav').classList.toggle('mobile-open');
+    }
+
+    function switchTab(tab) {
+        var tabPermMap = {
+            tables: 'canManageTables', credit: 'canHandleSalesAndCredit',
+            players: 'canManagePlayers', reports: 'canViewReports', pendingBills: 'canHandleSalesAndCredit'
+        };
+        if (isUserStaff && tabPermMap[tab] && !hasPermission(tabPermMap[tab])) {
+            showCustomAlert("Access Denied", "You don't have permission to access this section.");
+            return;
+        }
+        currentTab = tab;
+        document.querySelectorAll('.sidebar-menu li a').forEach(function(el) { el.classList.remove('active'); });
+        var menuMap = {
+            dashboard: 'menuDashboard', tables: 'menuTables', credit: 'menuCredit',
+            players: 'menuPlayers', staff: 'menuStaff', reports: 'menuReports',
+            closingHistory: 'menuClosingHistory', pendingBills: 'menuCredit'
+        };
+        var activeLink = document.getElementById(menuMap[tab]);
+        if (activeLink) activeLink.classList.add('active');
+        render();
+        document.getElementById('sidebarNav').classList.remove('mobile-open');
+    }
+
+    function handleLogin() {
+        var inputId = document.getElementById('authEmail').value.trim();
+        var password = document.getElementById('authPassword').value.trim();
+        if (!inputId || !password) { showCustomAlert("Notice", "Please enter username/email and password."); return; }
+
+        if (inputId.includes('@')) {
+            isUserStaff = false; loggedInStaffName = "";
+            syncActiveStaffSessionPermissions();
+            localStorage.removeItem('snooker_active_session');
+            auth.signInWithEmailAndPassword(inputId, password).catch(function(err) { showCustomAlert("Login Failed", err.message); });
+            return;
+        }
+
+        var enteredUser = inputId.toLowerCase();
+        var cached = localStorage.getItem('snooker_offline_cache');
+        if (cached) {
+            try {
+                var parsed = JSON.parse(cached);
+                var localMatch = (parsed.staffList || []).find(function(st) {
+                    return st.username && st.username.toLowerCase() === enteredUser && st.password === password;
+                });
+                if (localMatch) {
+                    activateStaffSession(localMatch, parsed.ownerUid || "local_owner", false);
+                    return;
+                }
+            } catch (e) {}
+        }
+
+        db.collection("users").get().then(function(snap) {
+            var found = false;
+            snap.forEach(function(doc) {
+                if (found) return;
+                var data = doc.data();
+                var match = (data.staffList || []).find(function(st) {
+                    return st.username && st.username.toLowerCase() === enteredUser && st.password === password;
+                });
+                if (match) {
+                    found = true;
+                    var logs = data.staffActivityLogs || [];
+                    logs.push({ staffName: match.name, username: match.username, action: 'Logged In', time: nowStamp().dateStr });
+                    db.collection("users").doc(doc.id).set({ staffActivityLogs: logs }, { merge: true }).then(function() {
+                        activateStaffSession(match, doc.id, true);
+                    });
+                }
+            });
+            if (!found) showCustomAlert("Login Failed", "Invalid staff username or password.");
+        }).catch(function() {
+            showCustomAlert("Offline Notice", "No internet connection and no cached local login found for this staff.");
+        });
+    }
+
+    function activateStaffSession(staffObj, docOwnerId, fromCloud) {
+        isUserStaff = true;
+        ownerUid = docOwnerId;
+        currentUserUid = docOwnerId;
+        loggedInStaffName = staffObj.name;
+        currentStaffPermissions = Object.assign({}, getDefaultPermissionsForRole(staffObj.role), staffObj.permissions || {});
+        localStorage.setItem('snooker_active_session', JSON.stringify({ isStaff: true, ownerUid: ownerUid, staffName: staffObj.name }));
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('loggedUserEmailDisplay').innerText = staffObj.name;
+        if (fromCloud) loadUserDataFromCloud(); else loadLocalStorageData();
+    }
+
+    function handleForgotPassword() {
+        var email = document.getElementById('authEmail').value.trim();
+        if (!email || !email.includes('@')) {
+            showCustomAlert("Notice", "Please enter your registered admin email address first.");
+            return;
+        }
+        auth.sendPasswordResetEmail(email)
+            .then(function() { showCustomAlert("Success", "Password reset link sent to your email address!"); })
+            .catch(function(err) { showCustomAlert("Error", err.message); });
+    }
+
+    auth.onAuthStateChanged(function(user) {
+        if (user && !isUserStaff) {
+            currentUserUid = user.uid; ownerUid = user.uid;
+            syncActiveStaffSessionPermissions();
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('loggedUserEmailDisplay').innerText = user.email;
+            loadUserDataFromCloud();
+        } else if (!user && !isUserStaff) {
+            var sessRaw = localStorage.getItem('snooker_active_session');
+            if (sessRaw) {
+                try {
+                    var sess = JSON.parse(sessRaw);
+                    if (sess.isStaff) {
+                        isUserStaff = true; ownerUid = sess.ownerUid; currentUserUid = sess.ownerUid; loggedInStaffName = sess.staffName;
+                        document.getElementById('loginScreen').style.display = 'none';
+                        document.getElementById('loggedUserEmailDisplay').innerText = sess.staffName;
+                        loadLocalStorageData();
+                        return;
+                    }
+                } catch (e) {}
+            }
+            currentUserUid = null; ownerUid = null;
+            document.getElementById('loggedUserEmailDisplay').innerText = '';
+            document.getElementById('loginScreen').style.display = 'flex';
+        }
+    });
+
+    function logoutUser() {
+        localStorage.removeItem('snooker_active_session');
+        if (isUserStaff && ownerUid) {
+            db.collection("users").doc(ownerUid).get().then(function(doc) {
+                if (doc.exists) {
+                    var logs = doc.data().staffActivityLogs || [];
+                    logs.push({ staffName: loggedInStaffName, action: 'Logged Out', time: nowStamp().dateStr });
+                    return db.collection("users").doc(ownerUid).set({ staffActivityLogs: logs }, { merge: true });
+                }
+            }).catch(function() {}).then(function() { location.reload(); });
+        } else if (auth.currentUser) {
+            auth.signOut().then(function() { location.reload(); });
+        } else {
+            location.reload();
+        }
+    }
+
+    function applyLoadedData(data) {
+        clubName = data.clubName || "Double Smoker Club";
+        currentTheme = data.currentTheme || "light";
+        isShiftActive = data.isShiftActive !== undefined ? data.isShiftActive : false;
+        clubRates = data.clubRates || { single: 300, century: 5, minute: 5 };
+        tables = Array.isArray(data.tables) ? data.tables : [];
+        creditList = data.creditList || [];
+        pendingBillsList = data.pendingBillsList || [];
+        playersList = data.playersList || [];
+        staffList = data.staffList || [];
+        staffActivityLogs = data.staffActivityLogs || [];
+        globalExtras = data.globalExtras || globalExtras;
+        expenseRecords = data.expenseRecords || [];
+        incomeRecords = data.incomeRecords || [];
+        sessionReports = data.sessionReports || [];
+        dailyClosings = data.dailyClosings || [];
+        syncActiveStaffSessionPermissions();
+        updateClubNameUI();
+        render();
+    }
+
+    function loadLocalStorageData() {
+        var cached = localStorage.getItem('snooker_offline_cache');
+        if (cached) {
+            try { applyLoadedData(JSON.parse(cached)); return; } catch (e) {}
+        }
+        syncActiveStaffSessionPermissions();
+        updateClubNameUI();
+        render();
+    }
+
+    function loadUserDataFromCloud() {
+        var targetId = isUserStaff ? ownerUid : currentUserUid;
+        if (!targetId) { render(); return; }
+        db.collection("users").doc(targetId).get().then(function(doc) {
+            if (doc.exists) {
+                applyLoadedData(doc.data());
+                saveLocalCacheOnly();
+            } else {
+                saveData();
+                syncActiveStaffSessionPermissions();
+                updateClubNameUI();
+                render();
+            }
+        }).catch(function() { loadLocalStorageData(); });
+    }
+
+    function buildStatePayload() {
+        var targetId = isUserStaff ? ownerUid : currentUserUid;
+        return {
+            ownerUid: targetId, clubName: clubName, currentTheme: currentTheme, isShiftActive: isShiftActive,
+            clubRates: clubRates, tables: tables, creditList: creditList, pendingBillsList: pendingBillsList,
+            playersList: playersList, staffList: staffList, staffActivityLogs: staffActivityLogs,
+            globalExtras: globalExtras, expenseRecords: expenseRecords, incomeRecords: incomeRecords,
+            sessionReports: sessionReports, dailyClosings: dailyClosings
+        };
+    }
+
+    function saveLocalCacheOnly() {
+        if (isUserStaff ? ownerUid : currentUserUid) {
+            localStorage.setItem('snooker_offline_cache', JSON.stringify(buildStatePayload()));
+        }
+    }
+
+    function saveData() {
+        var targetId = isUserStaff ? ownerUid : currentUserUid;
+        if (!targetId) return;
+        var payload = buildStatePayload();
+        localStorage.setItem('snooker_offline_cache', JSON.stringify(payload));
+        db.collection("users").doc(targetId).set(payload, { merge: true }).catch(function(e) { console.log("Offline sync:", e); });
+    }
+
+    var permIds = ['permManageTables', 'permViewReports', 'permHandleSalesAndCredit', 'permManagePlayers', 'permManageStaff', 'permDeleteRecords', 'permManageSettings'];
+
+    function applyRolePresetPermissions(role) {
+        var p = getDefaultPermissionsForRole(role);
+        var keys = ['canManageTables', 'canViewReports', 'canHandleSalesAndCredit', 'canManagePlayers', 'canManageStaff', 'canDeleteRecords', 'canManageSettings'];
+        permIds.forEach(function(id, i) { document.getElementById(id).checked = p[keys[i]]; });
+    }
+
+    function setAllStaffPermissions(checked) {
+        permIds.forEach(function(id) { document.getElementById(id).checked = checked; });
+    }
+
+    function openAddStaffModal() {
+        if (!hasPermission('canManageStaff')) { showCustomAlert("Restricted", "You don't have permission to add staff."); return; }
+        document.getElementById('staffRoleInput').value = 'Counter Staff';
+        ['staffNameInput', 'staffPhoneInput', 'staffUsernameInput', 'staffPasswordInput'].forEach(function(id) { document.getElementById(id).value = ''; });
+        applyRolePresetPermissions('Counter Staff');
+        openModal('addStaffModal');
+    }
+
+    function saveNewStaffMember() {
+        if (!hasPermission('canManageStaff')) return;
+        var role = document.getElementById('staffRoleInput').value;
+        var name = document.getElementById('staffNameInput').value.trim();
+        var phone = document.getElementById('staffPhoneInput').value.trim();
+        var username = document.getElementById('staffUsernameInput').value.trim();
+        var password = document.getElementById('staffPasswordInput').value.trim();
+
+        if (!name || !username || password.length < 6) {
+            showCustomAlert("Error", "Please enter name, username, and a password (min 6 characters).");
+            return;
+        }
+        if (staffList.some(function(s) { return s.username && s.username.toLowerCase() === username.toLowerCase(); })) {
+            showCustomAlert("Duplicate Username", "Username '" + username + "' is already taken.");
+            return;
+        }
+
+        staffList.push({
+            role: role, name: name, phone: phone || 'N/A', username: username, password: password, status: 'Active',
+            permissions: {
+                canManageTables: document.getElementById('permManageTables').checked,
+                canViewReports: document.getElementById('permViewReports').checked,
+                canHandleSalesAndCredit: document.getElementById('permHandleSalesAndCredit').checked,
+                canManagePlayers: document.getElementById('permManagePlayers').checked,
+                canManageStaff: document.getElementById('permManageStaff').checked,
+                canDeleteRecords: document.getElementById('permDeleteRecords').checked,
+                canManageSettings: document.getElementById('permManageSettings').checked
+            }
+        });
+        saveData();
+        closeModal('addStaffModal');
+        render();
+        showCustomAlert("Staff Added", "Staff account created for " + name + " (" + username + ").");
+    }
+
+    function deleteStaffMember(index) {
+        if (!hasPermission('canManageStaff')) return;
+        showCustomConfirm("Delete Staff", "Remove staff member '" + staffList[index].name + "'?", function() {
+            staffList.splice(index, 1); saveData(); render();
+        });
+    }
+
+    function openAddTableModal() {
+        if (!hasPermission('canManageTables')) { showCustomAlert("Restricted", "You don't have permission to add tables."); return; }
+        document.getElementById('tableNameInput').value = 'Table - ' + (tables.length + 1);
+        selectAddTableGameType('minute');
+        openModal('addTableModal');
+    }
+
+    function selectAddTableGameType(type) {
+        newTableGameType = type;
+        ['single', 'century', 'minute'].forEach(function(t) {
+            var cap = t.charAt(0).toUpperCase() + t.slice(1);
+            document.getElementById('addGameType' + cap).classList.toggle('active', t === type);
+        });
+    }
+
+    function saveNewTable() {
+        var name = document.getElementById('tableNameInput').value.trim() || ('Table - ' + (tables.length + 1));
+        tables.push({
+            name: name, gameType: newTableGameType, occupied: false, matches: 1,
+            seconds: 0, timeFrozen: false, isPaused: false, startTimeStr: '', startTimeISO: '', extras: [], lightOn: false
+        });
+        saveData(); closeModal('addTableModal'); render();
+    }
+
+    function openStartSessionModal(index) {
+        if (!hasPermission('canManageTables')) { showCustomAlert("Restricted", "You don't have permission to start sessions."); return; }
+        if (!isShiftActive) { showCustomAlert("Shift Required", "Please start the shift first from the Dashboard!"); return; }
+        selectedTableIndex = index;
+        document.getElementById('startModalTitle').innerText = tables[index].name + ' – Start Session';
+        openModal('startSessionModal');
+    }
+
+    function confirmStartSession() {
+        var t = tables[selectedTableIndex];
+        if (!t) return;
+        var stamp = nowStamp();
+        Object.assign(t, { occupied: true, lightOn: true, timeFrozen: false, isPaused: false, seconds: 0, matches: 1, startTimeStr: format12HourTimeFromDate(stamp.now), startTimeISO: stamp.now.toISOString(), extras: [] });
+        saveData(); closeModal('startSessionModal'); render();
+    }
+
+    function togglePauseTable(index) {
+        if (!hasPermission('canManageTables') || !tables[index] || !tables[index].occupied) return;
+        tables[index].isPaused = !tables[index].isPaused;
+        saveData(); render();
+    }
+
+    function cancelTableSession(index) {
+        if (!hasPermission('canManageTables')) return;
+        showCustomConfirm("Cancel Session", "Cancel this table session with no charges?", function() {
+            resetTableState(tables[index]);
+            saveData(); render();
+            showCustomAlert("Cancelled", "Table session cancelled without billing.");
+        });
+    }
+
+    function resetTableState(t) {
+        Object.assign(t, { occupied: false, lightOn: false, timeFrozen: false, isPaused: false, matches: 1, seconds: 0, startTimeStr: '', startTimeISO: '', extras: [] });
+    }
+
+    function updateMatches(index, delta) {
+        if (!hasPermission('canManageTables')) return;
+        tables[index].matches = Math.max(1, tables[index].matches + delta);
+        saveData(); render();
+    }
+
+    function removeExtra(tIndex, extIndex) {
+        if (!hasPermission('canManageTables')) return;
+        tables[tIndex].extras.splice(extIndex, 1);
+        saveData(); render();
+    }
+
+    function deleteTable(index) {
+        if (!hasPermission('canDeleteRecords')) { showCustomAlert("Restricted", "You don't have permission to delete tables."); return; }
+        showCustomConfirm("Delete Table", "Delete " + tables[index].name + "?", function() {
+            tables.splice(index, 1); saveData(); render();
+        });
+    }
+
+    function getTableRate(gameType) {
+        if (gameType === 'minute') return clubRates.minute;
+        if (gameType === 'century') return clubRates.century || 5;
+        return clubRates.single;
+    }
+
+    function getTableGameBill(t, customMatches) {
+        var rate = getTableRate(t.gameType);
+        if (t.gameType === 'single') {
+            var m = Math.max(1, customMatches || t.matches);
+            return m * rate;
+        }
+        return Math.max(1, Math.ceil(t.seconds / 60)) * rate;
+    }
+
+    function endSession(index) {
+        if (!hasPermission('canManageTables')) { showCustomAlert("Restricted", "You don't have permission to end sessions."); return; }
+        selectedTableIndex = index;
+        var t = tables[index];
+        t.timeFrozen = true;
+        saveData();
+
+        currentDiscountType = 'none';
+        selectedPaymentMethod = 'Cash';
+
+        var html = '<div class="summary-item" style="margin-bottom:12px;">' +
+            '<p style="margin:0 0 6px;"><b>Table Name:</b> ' + t.name + '</p>' +
+            '<p style="margin:0; font-size:13px; color:var(--accent-emerald-mid); font-weight:700;"><b>Total Play Time:</b> ' + formatTime(t.seconds) + '</p>' +
+            '</div>' +
+            '<div class="form-group"><label>Loser Player Name</label>' +
+            '<input type="text" id="endGeneralCustomerName" oninput="handleCustomerNameInput(this.value, \'endSuggestions\')">' +
+            '<div id="endSuggestions" class="suggestions-dropdown"></div></div>' +
+            '<div id="customerDuesSelectionContainer" style="display:none; margin-bottom:14px;"></div>';
+
+        if (t.gameType === 'single') {
+            html += '<div class="form-group"><label>How many matches / frames are being paid for now?</label>' +
+                '<input type="number" id="endMatchesInput" value="' + t.matches + '" min="1" max="' + t.matches + '" oninput="calcEndSessionTotal()"></div>';
+        }
+
+        html += buildDiscountAndPaymentHtml('setDiscountType', 'customDiscountInput', 'calcEndSessionTotal', 'selectPaymentMethod', true);
+
+        if (t.extras.length > 0) {
+            html += '<span class="field-hint" style="margin-bottom:6px;">Select Items Being Paid For Now:</span>';
+            t.extras.forEach(function(ext, idx) {
+                html += '<div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-main); padding:8px; border-radius:12px; margin-bottom:6px; border:1px solid var(--border-color); font-size:13px;">' +
+                    '<span>' + ext.name + ' (Rs ' + ext.price + ')</span>' +
+                    '<label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" class="end-extra-checkbox" data-index="' + idx + '" data-price="' + ext.price + '" onchange="calcEndSessionTotal()"> Include</label></div>';
+            });
+        }
+
+        html += '<div id="endSessionCalcPreview" class="calc-preview-box">Total Bill: Rs 0</div>';
+        document.getElementById('endSessionContent').innerHTML = html;
+        openModal('endSessionModal');
+        calcEndSessionTotal();
+    }
+
+    function buildDiscountAndPaymentHtml(discFn, customInpId, calcFn, payFn, includeCredit) {
+        return '<div class="form-group"><label>Discount</label><div class="discount-grid">' +
+            '<button type="button" class="btn discount-btn active" onclick="' + discFn + '(\'none\', this)">None</button>' +
+            '<button type="button" class="btn discount-btn" onclick="' + discFn + '(\'10%\', this)">10%</button>' +
+            '<button type="button" class="btn discount-btn" onclick="' + discFn + '(\'20%\', this)">20%</button>' +
+            '<button type="button" class="btn discount-btn" onclick="' + discFn + '(\'custom\', this)">Custom</button>' +
+            '</div><input type="number" id="' + customInpId + '" placeholder="Enter discount amount (Rs)" style="display:none;" value="0" oninput="' + calcFn + '()"></div>' +
+            '<div class="form-group"><label>Payment Method</label><div class="payment-method-grid">' +
+            '<div class="payment-method-card active" onclick="' + payFn + '(\'Cash\', this)">💵 Cash</div>' +
+            '<div class="payment-method-card" onclick="' + payFn + '(\'EasyPaisa\', this)">🟢 EasyPaisa</div>' +
+            '<div class="payment-method-card" onclick="' + payFn + '(\'JazzCash\', this)">🟠 JazzCash</div>' +
+            '<div class="payment-method-card" onclick="' + payFn + '(\'Bank transfer\', this)">🏦 Bank transfer</div>' +
+            '</div>' + (includeCredit ? '<div class="payment-method-card" onclick="' + payFn + '(\'Add to credit\', this)" style="border-color: var(--accent-red); color: var(--accent-red);">💳 Add to credit</div>' : '') + '</div>';
+    }
+
+    function setDiscountType(type, btnElem) {
+        currentDiscountType = type;
+        document.querySelectorAll('#endSessionModal .discount-btn').forEach(function(b) { b.classList.remove('active'); });
+        if (btnElem) btnElem.classList.add('active');
+        document.getElementById('customDiscountInput').style.display = type === 'custom' ? 'block' : 'none';
+        calcEndSessionTotal();
+    }
+
+    function selectPaymentMethod(method, cardElem) {
+        selectedPaymentMethod = method;
+        document.querySelectorAll('#endSessionModal .payment-method-card').forEach(function(c) { c.classList.remove('active'); });
+        if (cardElem) cardElem.classList.add('active');
+    }
+
+    function calcEndSessionTotal() {
+        var t = tables[selectedTableIndex];
+        if (!t) return;
+        var matchesInput = document.getElementById('endMatchesInput');
+        var matchesCost = getTableGameBill(t, matchesInput ? parseInt(matchesInput.value) : t.matches);
+
+        var extrasCost = 0;
+        document.querySelectorAll('.end-extra-checkbox:checked').forEach(function(chk) { extrasCost += parseInt(chk.getAttribute('data-price')) || 0; });
+
+        var duesSum = 0;
+        document.querySelectorAll('.customer-due-checkbox:checked').forEach(function(chk) { duesSum += parseInt(chk.getAttribute('data-amount')) || 0; });
+
+        var res = calculateDiscountedTotal(matchesCost + extrasCost + duesSum, 'customDiscountInput');
+        var preview = document.getElementById('endSessionCalcPreview');
+        if (preview) {
+            preview.innerText = 'Total Bill: Rs ' + res.finalTotal +
+                (duesSum > 0 ? ' (Includes Dues: Rs ' + duesSum + ')' : '') +
+                (res.discountAmount > 0 ? ' [Disc: -Rs ' + res.discountAmount + ']' : '');
+        }
+    }
+
+    function closeEndSessionModal() {
+        if (selectedTableIndex !== null && tables[selectedTableIndex]) {
+            tables[selectedTableIndex].timeFrozen = false;
+            saveData();
+        }
+        closeModal('endSessionModal');
+    }
+
+    function promptEndSession(action) {
+        closeModal('endSessionModal');
+        var msg = action === 'continue'
+            ? "Record this bill and keep this table running?"
+            : action === 'pending'
+                ? "Save this bill as a Pending / Draft bill to be paid later?"
+                : "Record this bill and end this table session?";
+        showCustomConfirm("Confirmation", msg, function() { executeEndSession(action); });
+    }
+
+    function executeEndSession(action) {
+        var t = tables[selectedTableIndex];
+        var paidMatches = t.gameType === 'single' ? Math.max(1, parseInt(document.getElementById('endMatchesInput').value) || t.matches) : 0;
+        var matchesCost = getTableGameBill(t, paidMatches);
+
+        var paidExtrasList = [], unpaidExtras = [];
+        document.querySelectorAll('.end-extra-checkbox').forEach(function(chk) {
+            var idx = parseInt(chk.getAttribute('data-index'));
+            if (chk.checked) paidExtrasList.push({ name: t.extras[idx].name, price: t.extras[idx].price });
+            else unpaidExtras.push(t.extras[idx]);
+        });
+        var extrasCost = paidExtrasList.reduce(function(s, x) { return s + x.price; }, 0);
+
+        var duesSum = 0, pendingToRemove = [], creditToSettle = [], clearedDues = [];
+        document.querySelectorAll('.customer-due-checkbox:checked').forEach(function(chk) {
+            var amt = parseInt(chk.getAttribute('data-amount')) || 0;
+            duesSum += amt;
+            clearedDues.push({ name: chk.getAttribute('data-name'), amount: amt });
+            if (chk.getAttribute('data-category') === 'pendingBill') pendingToRemove.push(parseInt(chk.getAttribute('data-index')));
+            else creditToSettle.push(parseInt(chk.getAttribute('data-index')));
+        });
+
+        var disc = calculateDiscountedTotal(matchesCost + extrasCost + duesSum, 'customDiscountInput');
+        var totalBill = disc.finalTotal;
+        var stamp = nowStamp();
+        var gameId = 'game_' + Math.floor(Math.random() * 90000 + 10000);
+        var custName = (document.getElementById('endGeneralCustomerName') ? document.getElementById('endGeneralCustomerName').value.trim() : '') || 'Walk-in';
+        var durationStr = formatTime(t.seconds);
+
+        if (action === 'pending') {
+            pendingBillsList.push({
+                billId: gameId, tableName: t.name, customerName: custName, totalAmount: totalBill,
+                date: stamp.dateStr, duration: durationStr, rawDate: stamp.rawDate, details: 'Matches/Time fee + Extras'
+            });
+            sessionReports.push({
+                gameId: gameId, tableName: t.name + ' (Pending Draft)', rawDate: stamp.rawDate, dateStr: stamp.dateStr,
+                duration: durationStr, matchesCost: matchesCost, paidExtras: paidExtrasList, clearedDues: clearedDues,
+                discount: disc.discountAmount, paymentMethod: 'Pending Draft', customerName: custName, totalCost: totalBill, gameType: t.gameType
+            });
+            resetTableState(t);
+            saveData(); render();
+            showCustomAlert("Pending Saved", "Saved as Pending bill for " + custName + " (Rs " + totalBill + ").");
+            return;
+        }
+
+        if (selectedPaymentMethod === 'Add to credit') {
+            upsertPendingCredit(custName, totalBill, stamp.dateStr);
+        } else if (totalBill > 0) {
+            incomeRecords.push({ table: t.name + ' (' + selectedPaymentMethod + ') - Loser: ' + custName, amount: totalBill, date: stamp.dateStr, rawDate: stamp.rawDate });
+        }
+
+        pendingToRemove.sort(function(a, b) { return b - a; }).forEach(function(idx) { pendingBillsList.splice(idx, 1); });
+        creditToSettle.forEach(function(idx) { if (creditList[idx]) creditList[idx].status = 'Settled'; });
+
+        sessionReports.push({
+            gameId: gameId, tableName: t.name, rawDate: stamp.rawDate, dateStr: stamp.dateStr,
+            duration: durationStr, matchesCost: matchesCost, paidExtras: paidExtrasList, clearedDues: clearedDues,
+            discount: disc.discountAmount, paymentMethod: selectedPaymentMethod, customerName: custName, totalCost: totalBill, gameType: t.gameType
+        });
+
+        var remaining = t.gameType === 'single' ? (t.matches - paidMatches) : 0;
+        if (action === 'continue' || remaining > 0) {
+            Object.assign(t, { occupied: true, lightOn: true, timeFrozen: false, isPaused: false, seconds: 0, extras: unpaidExtras, matches: Math.max(1, remaining) });
+        } else {
+            resetTableState(t);
+        }
+
+        saveData(); render();
+        showCustomAlert("Success", "Bill recorded for " + custName + " - Rs " + totalBill + " (" + selectedPaymentMethod + ").");
+    }
+
+    function getTotalPendingAmount() {
+        var credits = creditList.filter(function(c) { return c.status === 'Pending'; }).reduce(function(s, c) { return s + c.amount; }, 0);
+        var drafts = pendingBillsList.reduce(function(s, b) { return s + b.totalAmount; }, 0);
+        return credits + drafts;
+    }
+
+    function openSettlePendingModal(index) {
+        if (!hasPermission('canHandleSalesAndCredit')) return;
+        selectedPendingBillIndex = index;
+        var pb = pendingBillsList[index];
+        if (!pb) return;
+        currentDiscountType = 'none';
+        selectedPaymentMethod = 'Cash';
+
+        document.getElementById('settlePendingContent').innerHTML =
+            '<div class="summary-item" style="margin-bottom:12px;">' +
+            '<p style="margin:0 0 6px;"><b>Customer Name:</b> ' + pb.customerName + '</p>' +
+            '<p style="margin:0 0 6px;"><b>Table / Bill:</b> ' + pb.tableName + '</p>' +
+            '<p style="margin:0; font-size:14px; color:var(--accent-emerald-mid); font-weight:800;"><b>Original Amount:</b> Rs ' + pb.totalAmount + '</p></div>' +
+            buildDiscountAndPaymentHtml('setPendingDiscount', 'pendingCustomDiscountInput', 'calcPendingTotal', 'selectPendingPayment', false) +
+            '<div id="pendingCalcPreview" class="calc-preview-box">Total Payable: Rs ' + pb.totalAmount + '</div>';
+        openModal('settlePendingModal');
+        calcPendingTotal();
+    }
+
+    function setPendingDiscount(type, btnElem) {
+        currentDiscountType = type;
+        document.querySelectorAll('#settlePendingContent .discount-btn').forEach(function(b) { b.classList.remove('active'); });
+        if (btnElem) btnElem.classList.add('active');
+        document.getElementById('pendingCustomDiscountInput').style.display = type === 'custom' ? 'block' : 'none';
+        calcPendingTotal();
+    }
+
+    function selectPendingPayment(method, cardElem) {
+        selectedPaymentMethod = method;
+        document.querySelectorAll('#settlePendingContent .payment-method-card').forEach(function(c) { c.classList.remove('active'); });
+        if (cardElem) cardElem.classList.add('active');
+    }
+
+    function calcPendingTotal() {
+        var pb = pendingBillsList[selectedPendingBillIndex];
+        if (!pb) return;
+        var res = calculateDiscountedTotal(pb.totalAmount, 'pendingCustomDiscountInput');
+        var el = document.getElementById('pendingCalcPreview');
+        if (el) el.innerText = 'Total Payable: Rs ' + res.finalTotal + (res.discountAmount > 0 ? ' [Disc: -Rs ' + res.discountAmount + ']' : '');
+    }
+
+    function confirmSettlePendingBill() {
+        var pb = pendingBillsList[selectedPendingBillIndex];
+        if (!pb) return;
+        var res = calculateDiscountedTotal(pb.totalAmount, 'pendingCustomDiscountInput');
+        var stamp = nowStamp();
+        if (res.finalTotal > 0) {
+            incomeRecords.push({ table: pb.tableName + ' (Pending Paid - ' + pb.customerName + ') - ' + selectedPaymentMethod, amount: res.finalTotal, date: stamp.dateStr, rawDate: stamp.rawDate });
+        }
+        pendingBillsList.splice(selectedPendingBillIndex, 1);
+        saveData(); closeModal('settlePendingModal'); render();
+        showCustomAlert("Success", "Pending bill paid for " + pb.customerName + " (Rs " + res.finalTotal + " via " + selectedPaymentMethod + ").");
+    }
+
+    function openConvertPendingCreditModal(index) {
+        if (!hasPermission('canHandleSalesAndCredit')) return;
+        selectedPendingBillIndex = index;
+        var pb = pendingBillsList[index];
+        document.getElementById('convertCreditCustomerName').value = (pb && pb.customerName !== 'Walk-in') ? pb.customerName : '';
+        document.getElementById('convertCreditSuggestions').style.display = 'none';
+        openModal('convertPendingCreditModal');
+    }
+
+    function confirmConvertPendingCredit() {
+        var pb = pendingBillsList[selectedPendingBillIndex];
+        if (!pb) return;
+        var cust = document.getElementById('convertCreditCustomerName').value.trim() || (pb.customerName !== 'Walk-in' ? pb.customerName : 'Walk-in');
+        upsertPendingCredit(cust, pb.totalAmount, nowStamp().dateStr);
+        pendingBillsList.splice(selectedPendingBillIndex, 1);
+        saveData(); closeModal('convertPendingCreditModal'); render();
+        showCustomAlert("Success", "Moved Rs " + pb.totalAmount + " to " + cust + "'s Credit account.");
+    }
+
+    function deletePendingBill(index) {
+        if (!hasPermission('canDeleteRecords')) return;
+        showCustomConfirm("Delete Draft Bill", "Discard this pending draft bill?", function() {
+            pendingBillsList.splice(index, 1); saveData(); render();
+        });
+    }
+
+    function addCreditRecord() {
+        if (!hasPermission('canHandleSalesAndCredit')) return;
+        var nameEl = document.getElementById('creditNameInput'), amtEl = document.getElementById('creditAmountInput');
+        var name = nameEl.value.trim(), amt = parseInt(amtEl.value);
+        if (!name || isNaN(amt) || amt <= 0) { showCustomAlert("Error", "Enter a valid name and credit amount."); return; }
+        upsertPendingCredit(name, amt, nowStamp().dateStr);
+        nameEl.value = ''; amtEl.value = '';
+        saveData(); render();
+        showCustomAlert("Success", "Credit entry added for " + name + ".");
+    }
+
+    function settleCreditRecord(index) {
+        if (!hasPermission('canHandleSalesAndCredit')) return;
+        showCustomConfirm("Settle Credit", "Mark this credit as paid/settled?", function() {
+            var c = creditList[index], stamp = nowStamp();
+            c.status = 'Settled';
+            incomeRecords.push({ table: 'Credit Settled (' + c.name + ')', amount: c.amount, date: stamp.dateStr, rawDate: stamp.rawDate });
+            saveData(); render();
+            showCustomAlert("Success", "Credit settled and added to income!");
+        });
+    }
+
+    function deleteCreditRecord(index) {
+        if (!hasPermission('canDeleteRecords')) return;
+        showCustomConfirm("Delete Credit", "Delete this credit record?", function() {
+            creditList.splice(index, 1); saveData(); render();
+        });
+    }
+
+    function openCustomerCreditHistory(index) {
+        var c = creditList[index];
+        if (!c) return;
+        document.getElementById('historyModalTitle').innerText = '📜 Credit History: ' + c.name;
+        var hist = c.history || [{ date: c.date, amount: c.amount }];
+        var rows = hist.map(function(h) { return '<tr><td>' + h.date + '</td><td style="color:var(--accent-red); font-weight:bold;">Rs ' + h.amount + '</td></tr>'; }).join('');
+        document.getElementById('customerCreditHistoryContent').innerHTML =
+            '<div class="summary-item" style="margin-bottom:12px;"><p style="margin:0 0 4px;"><b>Customer:</b> ' + c.name + '</p>' +
+            '<p style="margin:0; font-size:15px; color:var(--accent-emerald-mid); font-weight:800;">Total Outstanding: Rs ' + c.amount + '</p></div>' +
+            '<table class="report-table"><tr><th>Date & Time</th><th>Credit Amount</th></tr>' + rows + '</table>';
+        openModal('customerCreditHistoryModal');
+    }
+
+    function shareCreditOnWhatsApp(name, amount) {
+        var msg = "*" + clubName.toUpperCase() + " - CREDIT / DUE NOTICE*\n-----------------------------------\nCustomer: " + name + "\nPending Credit: Rs " + amount + "\n-----------------------------------\nPlease clear your due balance. Thank you!";
+        window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(msg), '_blank');
+    }
+
+    function handleGeneralNameSuggest(val, dropdownId, inputId) {
+        var box = document.getElementById(dropdownId);
+        if (!box) return;
+        var q = val.trim().toLowerCase();
+        if (!q) { box.style.display = 'none'; return; }
+
+        var names = [];
+        playersList.forEach(function(pl) { if (pl.name.toLowerCase().includes(q) && !names.includes(pl.name)) names.push(pl.name); });
+        creditList.forEach(function(cr) { if (cr.status === 'Pending' && cr.name.toLowerCase().includes(q) && !names.includes(cr.name)) names.push(cr.name); });
+        pendingBillsList.forEach(function(pb) { if (pb.customerName && pb.customerName.toLowerCase().includes(q) && !names.includes(pb.customerName)) names.push(pb.customerName); });
+        if (!names.length) { box.style.display = 'none'; return; }
+
+        box.innerHTML = names.map(function(n) {
+            return '<div class="suggestion-item" onclick="document.getElementById(\'' + inputId + '\').value=\'' + n.replace(/'/g, "\\'") + '\'; document.getElementById(\'' + dropdownId + '\').style.display=\'none\';"><span><b>👤 ' + n + '</b></span><span style="color:var(--text-muted); font-size:12px;">Select</span></div>';
+        }).join('');
+        box.style.display = 'block';
+    }
+
+    function handleCustomerNameInput(val, containerId) {
+        var box = document.getElementById(containerId);
+        if (!box) return;
+        var q = val.trim().toLowerCase();
+        if (!q) { box.style.display = 'none'; return; }
+
+        var names = [];
+        pendingBillsList.forEach(function(pb) { if (pb.customerName.toLowerCase().includes(q) && !names.includes(pb.customerName)) names.push(pb.customerName); });
+        creditList.forEach(function(cr) { if (cr.status === 'Pending' && cr.name.toLowerCase().includes(q) && !names.includes(cr.name)) names.push(cr.name); });
+        if (!names.length) { box.style.display = 'none'; return; }
+
+        box.innerHTML = names.map(function(n) {
+            return '<div class="suggestion-item" onclick="selectSuggestedCustomer(\'' + n.replace(/'/g, "\\'") + '\')"><span><b>👤 ' + n + '</b> <span style="font-size:11px; color:var(--accent-emerald-mid); font-weight:700;">(Dues/Pending)</span></span><span style="color:var(--text-muted); font-size:12px;">Select</span></div>';
+        }).join('');
+        box.style.display = 'block';
+    }
+
+    function selectSuggestedCustomer(name) {
+        var endInp = document.getElementById('endGeneralCustomerName');
+        if (endInp) endInp.value = name;
+        var buyInp = document.getElementById('counterBuyerName');
+        if (buyInp) buyInp.value = name;
+        document.querySelectorAll('.suggestions-dropdown').forEach(function(d) { d.style.display = 'none'; });
+        buildCustomerDuesSelection(name);
+    }
+
+    function handleCreditNameInput(val) {
+        var box = document.getElementById('convertCreditSuggestions');
+        if (!box) return;
+        var q = val.trim().toLowerCase();
+        if (!q) { box.style.display = 'none'; return; }
+
+        var items = [];
+        creditList.forEach(function(cr) { if (cr.status === 'Pending' && cr.name.toLowerCase().includes(q)) items.push({ name: cr.name, sub: 'Existing Credit: Rs ' + cr.amount }); });
+        playersList.forEach(function(pl) {
+            if (pl.name.toLowerCase().includes(q) && !items.some(function(x) { return x.name.toLowerCase() === pl.name.toLowerCase(); })) {
+                items.push({ name: pl.name, sub: 'Registered Member' });
+            }
+        });
+        if (!items.length) { box.style.display = 'none'; return; }
+
+        box.innerHTML = items.map(function(it) {
+            return '<div class="suggestion-item" onclick="selectCreditSuggestion(\'' + it.name.replace(/'/g, "\\'") + '\')"><span><b>👤 ' + it.name + '</b> <span style="font-size:11px; color:var(--accent-emerald-mid); font-weight:700;">(' + it.sub + ')</span></span><span style="color:var(--text-muted); font-size:12px;">Select</span></div>';
+        }).join('');
+        box.style.display = 'block';
+    }
+
+    function selectCreditSuggestion(name) {
+        document.getElementById('convertCreditCustomerName').value = name;
+        document.getElementById('convertCreditSuggestions').style.display = 'none';
+    }
+
+    function buildCustomerDuesSelection(customerName) {
+        var box = document.getElementById('customerDuesSelectionContainer');
+        if (!box) return;
+        var q = customerName.trim().toLowerCase(), rows = '';
+
+        pendingBillsList.forEach(function(pb, i) {
+            if (pb.customerName.toLowerCase() === q) {
+                rows += '<div style="font-size:12px; margin-bottom:4px;"><label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" class="customer-due-checkbox" data-category="pendingBill" data-index="' + i + '" data-name="Pending Bill (' + pb.tableName + ')" data-amount="' + pb.totalAmount + '" onchange="calcEndSessionTotal()"> Pending Bill (' + pb.tableName + '): <b>Rs ' + pb.totalAmount + '</b></label></div>';
+            }
+        });
+        creditList.forEach(function(cr, j) {
+            if (cr.status === 'Pending' && cr.name.toLowerCase() === q) {
+                rows += '<div style="font-size:12px; margin-bottom:4px;"><label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" class="customer-due-checkbox" data-category="credit" data-index="' + j + '" data-name="Credit Due Ledger" data-amount="' + cr.amount + '" onchange="calcEndSessionTotal()"> Credit Due: <b>Rs ' + cr.amount + '</b></label></div>';
+            }
+        });
+
+        if (!rows) { box.style.display = 'none'; box.innerHTML = ''; return; }
+        box.innerHTML = '<div class="summary-item"><span class="field-hint" style="color:var(--accent-emerald-mid); margin-bottom:6px;">Found Dues for ' + customerName + ':</span>' + rows + '</div>';
+        box.style.display = 'block';
+    }
+
+    /* --- Multi-Select Cart Grid for Counter Sale & Table Extras --- */
+    function renderMultiSelectItemGrid(containerId, cartObj, summaryId) {
+        var box = document.getElementById(containerId);
+        box.innerHTML = '';
+        if (!globalExtras.length) {
+            box.innerHTML = '<div style="color:var(--text-muted); font-size:13px; grid-column:span 2; text-align:center;">No extra items available.</div>';
+            updateCartSummary(cartObj, summaryId);
+            return;
+        }
+        globalExtras.forEach(function(item, idx) {
+            var qty = cartObj[idx] || 0;
+            var card = document.createElement('div');
+            card.className = 'custom-item-card' + (qty > 0 ? ' active' : '');
+            card.innerHTML =
+                (qty > 0 ? '<span class="cart-qty-badge">x' + qty + '</span>' : '') +
+                '<h4>' + item.name + '</h4><span>Rs ' + item.price + '</span>' +
+                '<div class="cart-qty-row">' +
+                '<button type="button" class="cart-qty-btn" onclick="event.stopPropagation(); adjustCartQty(\'' + containerId + '\', ' + idx + ', -1, \'' + summaryId + '\')">−</button>' +
+                '<b style="font-size:13px; min-width:16px;">' + qty + '</b>' +
+                '<button type="button" class="cart-qty-btn plus" onclick="event.stopPropagation(); adjustCartQty(\'' + containerId + '\', ' + idx + ', 1, \'' + summaryId + '\')">+</button>' +
+                '</div>';
+            card.onclick = function() {
+                adjustCartQty(containerId, idx, 1, summaryId);
+            };
+            box.appendChild(card);
+        });
+        updateCartSummary(cartObj, summaryId);
+    }
+
+    function adjustCartQty(containerId, idx, delta, summaryId) {
+        var cartObj = containerId === 'counterItemGridContainer' ? counterCart : tableExtraCart;
+        var next = Math.max(0, (cartObj[idx] || 0) + delta);
+        if (next === 0) delete cartObj[idx];
+        else cartObj[idx] = next;
+        renderMultiSelectItemGrid(containerId, cartObj, summaryId);
+    }
+
+    function getCartDetails(cartObj) {
+        var items = [], totalCount = 0, totalAmount = 0;
+        Object.keys(cartObj).forEach(function(k) {
+            var idx = parseInt(k), qty = cartObj[k], item = globalExtras[idx];
+            if (item && qty > 0) {
+                items.push({ name: item.name, price: item.price, qty: qty });
+                totalCount += qty;
+                totalAmount += item.price * qty;
+            }
+        });
+        return { items: items, totalCount: totalCount, totalAmount: totalAmount };
+    }
+
+    function updateCartSummary(cartObj, summaryId) {
+        var el = document.getElementById(summaryId);
+        if (!el) return;
+        var d = getCartDetails(cartObj);
+        el.innerText = 'Selected: ' + d.totalCount + ' item(s) | Total: Rs ' + d.totalAmount;
+    }
+
+    function openCounterSaleModal() {
+        if (!hasPermission('canHandleSalesAndCredit')) { showCustomAlert("Restricted", "You don't have permission for counter sales."); return; }
+        counterCart = {};
+        document.getElementById('counterBuyerName').value = '';
+        document.getElementById('counterNameSuggestions').style.display = 'none';
+        selectedCounterPaymentMethod = 'Cash';
+        document.querySelectorAll('#counterSaleModal .payment-method-card').forEach(function(c, i) { c.classList.toggle('active', i === 0); });
+        renderMultiSelectItemGrid('counterItemGridContainer', counterCart, 'counterCartSummary');
+        openModal('counterSaleModal');
+    }
+
+    function selectCounterPayment(method, cardElem) {
+        selectedCounterPaymentMethod = method;
+        document.querySelectorAll('#counterSaleModal .payment-method-card').forEach(function(c) { c.classList.remove('active'); });
+        if (cardElem) cardElem.classList.add('active');
+    }
+
+    function confirmCounterSale(actionType) {
+        var details = getCartDetails(counterCart);
+        if (!details.totalCount) {
+            showCustomAlert("Select Items", "Please select at least one product first.");
+            return;
+        }
+        var total = details.totalAmount;
+        var stamp = nowStamp();
+        var gameId = 'counter_' + Math.floor(Math.random() * 90000 + 10000);
+        var cust = document.getElementById('counterBuyerName').value.trim() || 'Walk-in';
+        var itemSummary = details.items.map(function(it) { return it.name + (it.qty > 1 ? ' x' + it.qty : ''); }).join(', ');
+        var paidExtrasArr = details.items.map(function(it) { return { name: it.name + ' x ' + it.qty, price: it.price * it.qty }; });
+
+        if (actionType === 'pending') {
+            pendingBillsList.push({
+                billId: gameId, tableName: 'Counter Sale (' + itemSummary + ')', customerName: cust,
+                totalAmount: total, date: stamp.dateStr, duration: 'Counter', rawDate: stamp.rawDate, details: itemSummary
+            });
+            sessionReports.push({
+                gameId: gameId, tableName: 'Counter Sale (Pending Draft)', rawDate: stamp.rawDate, dateStr: stamp.dateStr,
+                duration: 'N/A', matchesCost: total, paidExtras: paidExtrasArr,
+                discount: 0, paymentMethod: 'Pending Draft', customerName: cust, totalCost: total, gameType: 'counter'
+            });
+            saveData(); closeModal('counterSaleModal'); render();
+            showCustomAlert("Pending Saved", "Counter sale saved as Pending bill for " + cust + " (Rs " + total + ").");
+            return;
+        }
+
+        if (selectedCounterPaymentMethod === 'Add to credit') {
+            upsertPendingCredit(cust, total, stamp.dateStr);
+        } else {
+            incomeRecords.push({ table: 'Counter Sale (' + itemSummary + ') - ' + cust + ' [' + selectedCounterPaymentMethod + ']', amount: total, date: stamp.dateStr, rawDate: stamp.rawDate });
+        }
+
+        sessionReports.push({
+            gameId: gameId, tableName: 'Counter Sale (' + itemSummary + ')', rawDate: stamp.rawDate, dateStr: stamp.dateStr,
+            duration: 'N/A', matchesCost: total, paidExtras: paidExtrasArr,
+            discount: 0, paymentMethod: selectedCounterPaymentMethod, customerName: cust, totalCost: total, gameType: 'counter'
+        });
+        saveData(); closeModal('counterSaleModal'); render();
+        showCustomAlert("Success", "Counter sale recorded for " + cust + " - Rs " + total + " (" + selectedCounterPaymentMethod + ").");
+    }
+
+    function openSelectExtraModal(index) {
+        if (!hasPermission('canManageTables')) return;
+        selectedTableIndex = index;
+        tableExtraCart = {};
+        document.getElementById('tableExtraBuyerName').value = '';
+        document.getElementById('tableExtraNameSuggestions').style.display = 'none';
+        renderMultiSelectItemGrid('tableExtraItemGridContainer', tableExtraCart, 'tableExtraCartSummary');
+        openModal('selectExtraModal');
+    }
+
+    function confirmTableExtraSale() {
+        var details = getCartDetails(tableExtraCart);
+        var t = tables[selectedTableIndex];
+        if (!details.totalCount) {
+            showCustomAlert("Select Items", "Please select at least one product first.");
+            return;
+        }
+        var buyer = document.getElementById('tableExtraBuyerName').value.trim();
+        if (t) {
+            details.items.forEach(function(it) {
+                for (var q = 0; q < it.qty; q++) {
+                    t.extras.push({ name: buyer ? (it.name + ' (' + buyer + ')') : it.name, price: it.price });
+                }
+            });
+            saveData(); closeModal('selectExtraModal'); render();
+        }
+    }
+
+    function addPlayerMember() {
+        if (!hasPermission('canManagePlayers')) return;
+        var nameEl = document.getElementById('playerNameInput'), phoneEl = document.getElementById('playerPhoneInput'), typeEl = document.getElementById('playerMembershipType');
+        var name = nameEl.value.trim();
+        if (!name) { showCustomAlert("Error", "Please enter player name."); return; }
+        var dup = playersList.some(function(p) { return p.name.toLowerCase() === name.toLowerCase(); }) ||
+                  creditList.some(function(c) { return c.status === 'Pending' && c.name.toLowerCase() === name.toLowerCase(); });
+        if (dup) { showCustomAlert("Duplicate Name", "'" + name + "' already exists!"); return; }
+
+        playersList.push({ name: name, phone: phoneEl.value.trim() || 'N/A', membership: typeEl.value, joinedDate: new Date().toLocaleDateString() });
+        nameEl.value = ''; phoneEl.value = '';
+        saveData(); render();
+        showCustomAlert("Success", "Player added successfully!");
+    }
+
+    function deletePlayerMember(index) {
+        if (!hasPermission('canDeleteRecords')) return;
+        showCustomConfirm("Delete Player", "Remove this player?", function() { playersList.splice(index, 1); saveData(); render(); });
+    }
+
+    function openProfileSettingsModal() {
+        document.getElementById('profileOldPassword').value = '';
+        document.getElementById('profileNewPassword').value = '';
+        openModal('profileSettingsModal');
+    }
+
+    async function updateCustomerPasswordOnly() {
+        var oldP = document.getElementById('profileOldPassword').value.trim(), newP = document.getElementById('profileNewPassword').value.trim(), user = auth.currentUser;
+        if (!user) { showCustomAlert("Error", "Admin email login required to change password."); return; }
+        if (!oldP || newP.length < 6) { showCustomAlert("Error", "Enter old password and new password (min 6 chars)."); return; }
+        try {
+            var cred = firebase.auth.EmailAuthProvider.credential(user.email, oldP);
+            await user.reauthenticateWithCredential(cred);
+            await user.updatePassword(newP);
+            closeModal('profileSettingsModal');
+            showCustomAlert("Success", "Password updated successfully!");
+        } catch (err) { showCustomAlert("Error", err.message); }
+    }
+
+    function openRateSettingsModal() {
+        if (!hasPermission('canManageSettings')) { showCustomAlert("Restricted", "No permission for rate settings."); return; }
+        document.getElementById('globalSingleRateInput').value = clubRates.single;
+        document.getElementById('globalCenturyRateInput').value = clubRates.century || 5;
+        document.getElementById('globalMinuteRateInput').value = clubRates.minute;
+        openModal('rateSettingsModal');
+    }
+
+    function saveGlobalRates() {
+        if (!hasPermission('canManageSettings')) return;
+        var s = parseInt(document.getElementById('globalSingleRateInput').value), c = parseInt(document.getElementById('globalCenturyRateInput').value), m = parseInt(document.getElementById('globalMinuteRateInput').value);
+        if ([s, c, m].some(isNaN)) { showCustomAlert("Error", "Enter valid rate numbers."); return; }
+        clubRates = { single: s, century: c, minute: m };
+        saveData(); closeModal('rateSettingsModal'); updateClubNameUI(); render();
+        showCustomAlert("Success", "Club rates updated!");
+    }
+
+    function openClubProfileModal() {
+        if (!hasPermission('canManageSettings')) { showCustomAlert("Restricted", "No permission for club profile."); return; }
+        document.getElementById('clubNameInput').value = clubName;
+        document.getElementById('clubThemeSelect').value = currentTheme;
+        openModal('clubProfileModal');
+    }
+
+    function saveClubProfile() {
+        if (!hasPermission('canManageSettings')) return;
+        var n = document.getElementById('clubNameInput').value.trim();
+        if (!n) { showCustomAlert("Notice", "Enter a valid club name."); return; }
+        clubName = n; currentTheme = document.getElementById('clubThemeSelect').value;
+        updateClubNameUI(); saveData(); closeModal('clubProfileModal');
+        showCustomAlert("Success", "Club profile updated!");
+    }
+
+    function openExpenseModal() {
+        if (!hasPermission('canHandleSalesAndCredit')) return;
+        renderExpenseList(); openModal('expenseModal');
+    }
+
+    function saveDailyExpense() {
+        if (!hasPermission('canHandleSalesAndCredit')) return;
+        var nameEl = document.getElementById('expenseNameInput'), amtEl = document.getElementById('expenseAmountInput');
+        var name = nameEl.value.trim(), amt = parseInt(amtEl.value);
+        if (!name || isNaN(amt) || amt <= 0) { showCustomAlert("Notice", "Enter expense name and amount."); return; }
+        var stamp = nowStamp();
+        expenseRecords.push({ name: name, amount: amt, date: stamp.dateStr, rawDate: stamp.rawDate });
+        nameEl.value = ''; amtEl.value = '';
+        saveData(); renderExpenseList(); render();
+    }
+
+    function removeExpense(index) {
+        if (!hasPermission('canDeleteRecords')) return;
+        showCustomConfirm("Delete Expense", "Delete this expense?", function() {
+            expenseRecords.splice(index, 1); saveData(); renderExpenseList(); render();
+        });
+    }
+
+    function renderExpenseList() {
+        var list = expenseRecords.filter(isTodayRecord);
+        if (!list.length) {
+            document.getElementById('expenseListContainer').innerHTML = '<div style="color:var(--text-muted); font-size:13px; text-align:center; padding:15px;">No expenses added today.</div>';
+            return;
+        }
+        var rows = list.map(function(e, i) {
+            return '<tr><td><b>' + e.name + '</b></td><td style="color:var(--text-muted);">' + e.date + '</td><td style="color:var(--accent-red); font-weight:bold;">Rs ' + e.amount + '</td><td>' + (hasPermission('canDeleteRecords') ? '<button onclick="removeExpense(' + i + ')" class="icon-del-btn">🗑️</button>' : '—') + '</td></tr>';
+        }).join('');
+        document.getElementById('expenseListContainer').innerHTML = '<table class="report-table"><tr><th>Reason</th><th>Time</th><th>Amount</th><th>Action</th></tr>' + rows + '</table>';
+    }
+
+    function toggleShiftAction() {
+        if (!isShiftActive) {
+            isShiftActive = true; saveData(); render();
+            showCustomAlert("Shift Started", "Shift started! Tables are now unlocked.");
+            return;
+        }
+        var active = tables.filter(function(t) { return t.occupied || t.status === 'active' || t.isGameRunning; });
+        if (active.length) {
+            showCustomAlert("Shift Close Blocked", "Active games running on: " + active.map(function(t) { return t.name; }).join(', ') + ". End them first.");
+            return;
+        }
+        showCustomConfirm("Shift Closing", "Close shift and save daily summary?", function() {
+            var inc = incomeRecords.filter(isTodayRecord).reduce(function(s, r) { return s + r.amount; }, 0);
+            var exp = expenseRecords.filter(isTodayRecord).reduce(function(s, e) { return s + e.amount; }, 0);
+            var stamp = nowStamp();
+            dailyClosings.push({
+                date: stamp.now.toLocaleDateString(), startTime: stamp.now.toLocaleDateString() + ' 12:00 AM',
+                endTime: stamp.dateStr, totalIncome: inc, totalExpense: exp, netProfit: inc - exp, timestamp: stamp.now.toISOString()
+            });
+            incomeRecords = incomeRecords.filter(function(r) { return !isTodayRecord(r); });
+            expenseRecords = expenseRecords.filter(function(e) { return !isTodayRecord(e); });
+            isShiftActive = false;
+            saveData(); render();
+            showCustomAlert("Shift Closed", "Shift closed and saved to Closing History.");
+        });
+    }
+
+    function openSettingsModal() {
+        if (!hasPermission('canManageSettings')) { showCustomAlert("Restricted", "No permission for extra items."); return; }
+        renderGlobalExtrasList(); openModal('settingsModal');
+    }
+
+    function addNewGlobalExtra() {
+        if (!hasPermission('canManageSettings')) return;
+        var nEl = document.getElementById('newExtraName'), pEl = document.getElementById('newExtraPrice');
+        var name = nEl.value.trim(), price = parseInt(pEl.value);
+        if (!name || isNaN(price)) { showCustomAlert("Notice", "Enter valid item and price."); return; }
+        globalExtras.push({ name: name, price: price });
+        nEl.value = ''; pEl.value = '';
+        saveData(); renderGlobalExtrasList();
+    }
+
+    function removeGlobalExtra(i) {
+        if (!hasPermission('canDeleteRecords') && !hasPermission('canManageSettings')) return;
+        globalExtras.splice(i, 1); saveData(); renderGlobalExtrasList();
+    }
+
+    function renderGlobalExtrasList() {
+        var box = document.getElementById('globalExtrasList');
+        if (!globalExtras.length) { box.innerHTML = '<div style="color:var(--text-muted); font-size:13px; text-align:center;">No extras added.</div>'; return; }
+        box.innerHTML = globalExtras.map(function(item, i) {
+            return '<div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid var(--border-color); font-size:14px;"><span><b>' + item.name + '</b> (Rs ' + item.price + ')</span><button onclick="removeGlobalExtra(' + i + ')" class="icon-del-btn">🗑️</button></div>';
+        }).join('');
+    }
+
+    function openIncomeHistoryModal() {
+        if (isUserStaff) { showCustomAlert("Restricted", "Staff cannot view total income history."); return; }
+        renderIncomeHistoryList(); openModal('incomeHistoryModal');
+    }
+
+    function renderIncomeHistoryList() {
+        var total = incomeRecords.reduce(function(s, r) { return s + r.amount; }, 0);
+        var rows = incomeRecords.length
+            ? incomeRecords.map(function(r) { return '<div class="summary-item" style="margin-bottom:8px; border-left:4px solid var(--accent-emerald-mid); font-size:13px;"><div><b>Source:</b> ' + r.table + ' | <b>Date:</b> ' + r.date + '</div><div style="color:var(--accent-emerald-mid); font-weight:800; margin-top:4px;">Collected: Rs ' + r.amount + '</div></div>'; }).join('')
+            : '<div style="text-align:center; color:var(--text-muted); padding:15px;">No income records found.</div>';
+        document.getElementById('incomeRecordsList').innerHTML = '<div style="font-weight:800; margin-bottom:12px; font-size:15px; color:var(--accent-emerald-mid); text-align:center;">Total Collected Income: Rs ' + total + '</div>' + rows;
+    }
+
+    function clearIncomeHistory() {
+        if (isUserStaff) return;
+        showCustomConfirm("Clear Income", "Clear income history?", function() { incomeRecords = []; saveData(); renderIncomeHistoryList(); });
+    }
+
+    function resetAllTables() {
+        if (!hasPermission('canDeleteRecords')) { showCustomAlert("Restricted", "No permission to reset tables."); return; }
+        showCustomConfirm("Confirm Reset", "Reset all tables?", function() { tables = []; saveData(); render(); });
+    }
+
+    function resetDateFilter() {
+        ['filterFromDate', 'filterToDate', 'reportSearchInput'].forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el) el.value = '';
+        });
+        render();
+    }
+
+    function clearReportsHistory() {
+        if (!hasPermission('canDeleteRecords')) return;
+        showCustomConfirm("Clear Reports", "Clear all billing reports history?", function() { sessionReports = []; saveData(); render(); });
+    }
+
+    function deleteSingleReport(i) {
+        if (!hasPermission('canDeleteRecords')) return;
+        showCustomConfirm("Delete Report", "Delete this report?", function() { sessionReports.splice(i, 1); saveData(); render(); });
+    }
+
+    function clearDailyClosingHistory() {
+        if (!hasPermission('canDeleteRecords')) return;
+        showCustomConfirm("Clear History", "Clear closing history?", function() { dailyClosings = []; saveData(); render(); });
+    }
+
+    function deleteSingleClosing(i) {
+        if (!hasPermission('canDeleteRecords')) return;
+        showCustomConfirm("Delete Record", "Delete this closing record?", function() { dailyClosings.splice(i, 1); saveData(); render(); });
+    }
+
+    function openInvoice(index) {
+        var r = sessionReports[index];
+        if (!r) return;
+        var gameLabel = r.gameType === 'minute' ? 'Per Minute (' + r.duration + ')' : r.gameType === 'century' ? 'Century (' + r.duration + ')' : 'Single Frame / Matches Fee';
+        var matchesFee = r.matchesCost !== undefined ? r.matchesCost : r.totalCost;
+        var breakdown = '<div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:13px;"><span>' + gameLabel + '</span><b>Rs ' + matchesFee + '</b></div>';
+
+        (r.paidExtras || []).forEach(function(e) { breakdown += '<div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:13px; color:#475569;"><span>📦 ' + e.name + '</span><b>Rs ' + e.price + '</b></div>'; });
+        (r.clearedDues || []).forEach(function(d) { breakdown += '<div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:13px; color:#2563eb;"><span>✅ Cleared: ' + d.name + '</span><b>Rs ' + d.amount + '</b></div>'; });
+        if (r.discount > 0) breakdown += '<div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:13px; color:#ef4444;"><span>Discount</span><b>- Rs ' + Math.round(r.discount) + '</b></div>';
+
+        document.getElementById('invoiceContentArea').innerHTML =
+            '<div style="text-align:center; border-bottom:2px dashed #cbd5e1; padding-bottom:15px; margin-bottom:15px;"><h2 style="margin:0; color:#163a24; font-size:24px; border:none;">' + clubName.toUpperCase() + '</h2><p style="margin:4px 0 0; font-size:12px; color:#64748b; font-weight:600;">OFFICIAL SNOOKER BILL RECEIPT</p></div>' +
+            '<div style="font-size:13px; margin-bottom:14px; display:flex; justify-content:space-between; color:#334155;"><span><b>Invoice:</b> ' + r.gameId + '</span><span style="color:#64748b;">' + r.dateStr + '</span></div>' +
+            '<div style="background:#f8fafc; padding:14px; border-radius:14px; margin-bottom:16px; border:1px solid #e2e8f0; font-size:13px;">' +
+            '<div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span>Table / Item:</span><b>' + r.tableName + '</b></div>' +
+            '<div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span>Loser / Customer:</span><b>' + (r.customerName || 'Walk-in') + '</b></div>' +
+            '<div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span>Payment:</span><b>' + (r.paymentMethod || 'Cash') + '</b></div>' +
+            '<div style="display:flex; justify-content:space-between;"><span>Play Time:</span><b style="color:#163a24;">' + (r.duration || 'N/A') + '</b></div></div>' +
+            '<div style="margin-bottom:14px;"><span class="field-hint" style="margin-bottom:8px;">Breakdown:</span>' + breakdown + '</div>' +
+            '<div style="border-top:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0; padding:14px 0; margin-bottom:16px; display:flex; justify-content:space-between; font-size:18px; font-weight:bold;"><span>Total Bill:</span><span style="color:#163a24;">Rs ' + r.totalCost + '</span></div>' +
+            '<div style="text-align:center; font-size:11px; color:#94a3b8;">Thank you for visiting ' + clubName + '!</div>';
+        openModal('invoiceModal');
+    }
+
+    function renderSidePendingStatusCard() {
+        var entries = [];
+        creditList.forEach(function(c) {
+            if (c.status === 'Pending') {
+                entries.push({ name: c.name, sub: 'Credit Due • ' + c.date, amount: c.amount, targetTab: 'credit' });
+            }
+        });
+        pendingBillsList.forEach(function(pb) {
+            entries.push({ name: pb.customerName, sub: 'Draft Bill (' + pb.tableName + ')', amount: pb.totalAmount, targetTab: 'pendingBills' });
+        });
+
+        var totalPending = entries.reduce(function(s, e) { return s + e.amount; }, 0);
+        var listHtml = entries.length
+            ? entries.slice().reverse().slice(0, 5).map(function(e) {
+                return '<div class="pending-person-row" onclick="switchTab(\'' + e.targetTab + '\')">' +
+                    '<div style="min-width:0;"><div class="pending-person-name">👤 ' + e.name + '</div><div class="pending-person-sub">' + e.sub + '</div></div>' +
+                    '<div class="pending-person-amt">Rs ' + e.amount + '</div></div>';
+            }).join('')
+            : '<div style="text-align:center; padding:14px 10px; color:var(--text-muted); font-size:12px; background:var(--bg-main); border-radius:12px; border:1px dashed var(--border-color);">✨ No pending dues right now</div>';
+
+        return '<div class="bento-surface pending-status-card">' +
+            '<div class="summary-header"><span>⏳ Pending Status</span><span class="pending-count-pill ' + (entries.length ? '' : 'clean') + '">' + entries.length + ' Pending</span></div>' +
+            '<div class="pending-total-banner"><div><div class="pending-total-label">Total Pending Amount</div><div class="pending-total-amount">Rs ' + totalPending + '</div></div><span style="font-size:18px;">💳</span></div>' +
+            '<div class="pending-people-list">' + listHtml + '</div>' +
+            '<button class="view-list-btn" onclick="switchTab(\'credit\')"><span>📋 View List</span><span>→</span></button>' +
+            '</div>';
+    }
+
+    function render() {
+        var tObj = dict[currentLang];
+        var html = '';
+
+        if (currentTab === 'dashboard') {
+            var occupied = tables.filter(function(t) { return t.occupied; }).length;
+            var todaySales = incomeRecords.filter(isTodayRecord).reduce(function(s, r) { return s + r.amount; }, 0);
+            var pendingCreditsSum = creditList.filter(function(c) { return c.status === 'Pending'; }).reduce(function(s, c) { return s + c.amount; }, 0);
+            var oweCount = creditList.filter(function(c) { return c.status === 'Pending'; }).length;
+            var todayExp = expenseRecords.filter(isTodayRecord).reduce(function(s, e) { return s + e.amount; }, 0);
+            var todayReports = sessionReports.filter(isTodayRecord);
+            var netProfit = todaySales - todayExp;
+
+            var singleSales = todayReports.filter(function(r) { return r.gameType === 'single'; }).reduce(function(s, r) { return s + r.totalCost; }, 0);
+            var centurySales = todayReports.filter(function(r) { return r.gameType === 'century'; }).reduce(function(s, r) { return s + r.totalCost; }, 0);
+            var minuteSales = todayReports.filter(function(r) { return r.gameType === 'minute'; }).reduce(function(s, r) { return s + r.totalCost; }, 0);
+
+            var activeBill = tables.filter(function(t) { return t.occupied; }).reduce(function(sum, t) {
+                var ex = t.extras.reduce(function(a, b) { return a + b.price; }, 0);
+                return sum + getTableGameBill(t) + ex;
+            }, 0);
+
+            html += '<div class="page-title-row bento-surface"><div><h2>' + tObj.dashboard + '</h2><p>' + new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) + '</p></div><button class="btn" style="flex:none;" onclick="render()">🔄 Refresh</button></div>';
+
+            html += '<div class="dash-stats-grid">' +
+                '<div class="bento-surface dash-card featured-emerald"><div class="dash-card-title">' + tObj.todaysSales + '</div><div class="dash-card-value">Rs ' + todaySales + '</div><div class="dash-card-sub">' + todayReports.length + ' ' + tObj.invoices + '</div></div>' +
+                '<div class="bento-surface dash-card"><div class="dash-card-title">' + tObj.activeTables + '</div><div class="dash-card-value">' + occupied + ' / ' + tables.length + '</div><div class="dash-card-sub">' + (tables.length - occupied) + ' ' + tObj.free + '</div></div>' +
+                '<div class="bento-surface dash-card"><div class="dash-card-title">' + tObj.pendingCredits + '</div><div class="dash-card-value" style="color:var(--accent-red);">Rs ' + pendingCreditsSum + '</div><div class="dash-card-sub">' + oweCount + ' ' + tObj.accountsOwing + '</div></div>' +
+                '<div class="bento-surface dash-card"><div class="dash-card-title">' + tObj.netProfit + '</div><div class="dash-card-value" style="color:var(--accent-emerald-mid);">Rs ' + netProfit + '</div><div class="dash-card-sub">' + tObj.cashProfit + ': Rs ' + netProfit + '</div></div>' +
+                '</div>';
+
+            html += '<div class="dash-bottom-grid">' +
+                '<div class="bento-surface summary-box"><div class="summary-header"><span>📋 ' + tObj.todaysBusinessSummary + '</span></div><div class="summary-grid">' +
+                '<div class="summary-item"><div class="summary-item-title">' + tObj.totalGames + '</div><div class="summary-item-val">' + todayReports.length + '</div></div>' +
+                '<div class="summary-item"><div class="summary-item-title">' + tObj.singleSales + '</div><div class="summary-item-val" style="color:var(--accent-orange);">Rs ' + singleSales + '</div></div>' +
+                '<div class="summary-item"><div class="summary-item-title">Century Sales</div><div class="summary-item-val" style="color:#7c3aed;">Rs ' + centurySales + '</div></div>' +
+                '<div class="summary-item"><div class="summary-item-title">' + tObj.perMinuteSales + '</div><div class="summary-item-val" style="color:#0284c7;">Rs ' + minuteSales + '</div></div>' +
+                '<div class="summary-item"><div class="summary-item-title">' + tObj.activeTablesBill + '</div><div class="summary-item-val" style="color:#0284c7;">Rs ' + activeBill + '</div></div>' +
+                '<div class="summary-item"><div class="summary-item-title">' + tObj.collectedCashIn + '</div><div class="summary-item-val" style="color:var(--accent-emerald-mid);">Rs ' + todaySales + '</div></div>' +
+                '<div class="summary-item"><div class="summary-item-title">' + tObj.expenses + '</div><div class="summary-item-val" style="color:var(--accent-red);">Rs ' + todayExp + '</div></div>' +
+                '<div class="summary-item" style="border:1.5px solid var(--accent-emerald-mid);"><div class="summary-item-title">' + tObj.netProfit + '</div><div class="summary-item-val" style="color:var(--accent-emerald-mid);">Rs ' + netProfit + '</div></div>' +
+                '</div></div>' +
+                '<div class="dash-side-stack">' +
+                renderSidePendingStatusCard() +
+                '<div class="bento-surface summary-box"><div><div class="summary-header"><span>⏱️ ' + tObj.shiftAndCash + '</span><span style="font-size:10.5px; padding:3.5px 9px; border-radius:20px; font-weight:700; background:' + (isShiftActive ? 'rgba(16,185,129,0.15); color:#059669;' : 'rgba(239,68,68,0.14); color:#dc2626;') + ';">' + (isShiftActive ? '● Shift Active' : '● Shift Closed') + '</span></div>' +
+                '<p style="font-size:12px; color:var(--text-muted); line-height:1.5;">' + tObj.startShiftDesc + '</p></div>' +
+                '<button class="btn-orange" style="margin-top:14px;' + (isShiftActive ? ' background:#dc2626; color:#fff;' : '') + '" onclick="toggleShiftAction()">' + (isShiftActive ? tObj.closeShiftBtn : tObj.startShiftBtn) + '</button></div>' +
+                '</div></div>';
+        }
+        else if (currentTab === 'tables') {
+            var tableHeaderBtns = '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+                (hasPermission('canHandleSalesAndCredit') ? '<button class="btn" style="flex:none; background:var(--accent-emerald-mid); color:#fff; border:none; padding:9px 16px; border-radius:14px;" onclick="openCounterSaleModal()">📦 ' + tObj.counterSale + '</button>' : '') +
+                (hasPermission('canManageTables') ? '<button class="btn" style="flex:none; background:var(--text-main); color:var(--bg-card); border:none; padding:9px 18px; border-radius:14px;" onclick="openAddTableModal()">' + tObj.newTableBtn + '</button>' : '') +
+                '</div>';
+
+            html += '<div class="page-title-row bento-surface"><div><h2>' + tObj.tableManagementTitle + '</h2><p>' + tObj.tableManagementSub + '</p></div>' + tableHeaderBtns + '</div>';
+
+            if (!isShiftActive) {
+                html += '<div style="background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.35); color:#dc2626; padding:12px 16px; border-radius:16px; margin-bottom:16px; font-weight:700; font-size:13px;">⚠️ Shift is CLOSED! Start shift from Dashboard to unlock tables.</div>';
+            }
+
+            if (!tables.length) {
+                html += '<div class="tables-grid-layout"><div class="bento-surface empty-msg">' + tObj.noTablesMsg + '</div></div>';
+            } else {
+                html += '<div class="tables-grid-layout">';
+                tables.forEach(function(t, i) {
+                    var extrasSum = t.extras.reduce(function(s, x) { return s + x.price; }, 0);
+                    var bill = getTableGameBill(t) + extrasSum;
+                    var rate = getTableRate(t.gameType);
+                    var modeLabel = t.gameType === 'century' ? 'Century' : t.gameType === 'minute' ? 'Per Minute' : 'Single Frame';
+                    var tagHtml = t.occupied
+                        ? '<div class="table-status-tag status-running"><span class="status-dot running"></span>' + tObj.running + '</div>'
+                        : '<div class="table-status-tag status-available"><span class="status-dot available"></span>' + tObj.available + '</div>';
+
+                    html += '<div class="bento-surface table-card ' + (t.occupied ? 'occupied-card' : '') + '">' +
+                        '<div class="snooker-table-banner">' + tagHtml + '<div class="snooker-graphic"><img src="logo1.png" alt="Club Logo" class="club-logo-img"></div></div>' +
+                        '<div class="table-header"><div class="table-title-area"><div class="badge ' + (t.occupied ? '' : 'gray') + '">' + (i + 1) + '</div><div><h3 style="margin:0; font-size:15px; font-weight:800;">' + t.name + '</h3><span style="color:var(--text-muted); font-size:11.5px;">Rs ' + rate + ' (' + modeLabel + ')</span></div></div>' +
+                        (hasPermission('canDeleteRecords') ? '<button onclick="deleteTable(' + i + ')" class="icon-del-btn" style="font-size:14px;">🗑️</button>' : '') + '</div>' +
+                        '<div style="font-size:11px; margin-bottom:8px; color:' + (t.lightOn ? 'var(--accent-emerald-mid)' : 'var(--text-muted)') + ';">' + tObj.lightStatus + ': <b>' + (t.lightOn ? tObj.onActive : tObj.off) + '</b>' + (t.startTimeStr ? ' | Started: ' + t.startTimeStr : '') + '</div>';
+
+                    if (t.occupied) {
+                        if (t.gameType === 'single') {
+                            html += '<div class="match-bill-row"><div class="box-section"><span style="font-size:11.5px; color:var(--text-muted);">' + tObj.frames + '</span><div style="display:flex; align-items:center; gap:7px;"><button class="btn-circle" onclick="updateMatches(' + i + ', -1)">-</button><strong style="font-size:15px; color:var(--accent-emerald-mid);">' + t.matches + '</strong><button class="btn-circle" onclick="updateMatches(' + i + ', 1)" style="background:var(--accent-emerald-mid); color:#fff;">+</button></div></div>' +
+                                '<div class="box-section"><div><div style="font-size:9.5px; color:var(--text-muted);">' + tObj.bill + '</div><div style="font-size:13.5px; font-weight:800; color:var(--accent-emerald-mid);">Rs ' + bill + '</div></div></div></div>';
+                        } else {
+                            html += '<div class="match-bill-row"><div class="box-section"><span style="font-size:11.5px; color:var(--text-muted);">' + tObj.time + '</span><strong id="tableTimer_' + i + '" style="font-size:11.5px;">' + formatTime(t.seconds) + '</strong></div>' +
+                                '<div class="box-section"><div><div style="font-size:9.5px; color:var(--text-muted);">' + tObj.bill + '</div><div id="tableLiveBill_' + i + '" style="font-size:13.5px; font-weight:800; color:var(--accent-emerald-mid);">Rs ' + bill + '</div></div></div></div>';
+                        }
+
+                        if (t.extras.length) {
+                            html += '<hr style="border:0; border-top:1px solid var(--border-color); margin:10px 0;"><div style="margin-bottom:8px;"><span class="field-hint">' + tObj.extrasOnTable + ':</span>' +
+                                t.extras.map(function(ext, x) {
+                                    return '<div style="display:flex; justify-content:space-between; padding:3px 0; font-size:11.5px;"><span>📦 ' + ext.name + '</span><div style="display:flex; gap:6px;"><span>Rs ' + ext.price + '</span><span class="icon-del-btn" onclick="removeExtra(' + i + ', ' + x + ')">🗑️</span></div></div>';
+                                }).join('') + '</div>';
+                        }
+
+                        html += '<div class="action-buttons"><button class="btn" onclick="openSelectExtraModal(' + i + ')">' + tObj.extraBtn + '</button>';
+                        if (t.gameType !== 'single') {
+                            html += '<button class="btn" onclick="togglePauseTable(' + i + ')" style="background:' + (t.isPaused ? '#10b981' : '#f59e0b') + '; color:#fff; border:none;">' + (t.isPaused ? 'Resume' : 'Pause') + '</button>' +
+                                '<button class="btn btn-red" onclick="cancelTableSession(' + i + ')" style="background:#64748b; font-size:11px;">' + tObj.cancel + '</button>';
+                        }
+                        html += '<button class="btn btn-red" onclick="endSession(' + i + ')">End</button></div>';
+                    } else {
+                        html += '<div style="text-align:center; padding:8px 0 2px;"><button class="btn-orange" style="' + (isShiftActive ? '' : 'background:#94a3b8; cursor:not-allowed; opacity:0.65;') + '" onclick="openStartSessionModal(' + i + ')">' + (isShiftActive ? tObj.startSessionBtn : '🔒 Shift Closed (Locked)') + '</button></div>';
+                    }
+                    html += '</div>';
+                });
+                html += '</div>';
+            }
+        }
+        else if (currentTab === 'pendingBills') {
+            html += '<div class="page-title-row bento-surface"><div><h2>⏳ Pending / Draft Bills Full View</h2><p>Manage draft bills, collect payments, or move to credit</p></div><button class="btn" style="flex:none; background:var(--text-main); color:var(--bg-card); border:none; padding:9px 16px;" onclick="switchTab(\'dashboard\')">← Back to Dashboard</button></div>';
+            if (!pendingBillsList.length) {
+                html += '<div class="bento-surface summary-box" style="text-align:center; color:var(--text-muted); padding:36px;">No pending draft bills currently saved.</div>';
+            } else {
+                var pbRows = pendingBillsList.slice().map(function(bill, idx) { return { bill: bill, idx: idx }; }).reverse().map(function(item) {
+                    var b = item.bill, i = item.idx;
+                    return '<tr><td><b>👤 ' + b.customerName + '</b></td><td><b>' + b.tableName + '</b><br><span style="color:var(--text-muted);">' + b.billId + '</span></td>' +
+                        '<td style="color:var(--text-muted);">' + b.date + ' (' + b.duration + ')</td><td style="font-weight:bold; color:#d97706;">Rs ' + b.totalAmount + '</td>' +
+                        '<td style="color:#d97706; font-weight:bold;">Pending Draft</td><td><div style="display:flex; justify-content:center; gap:6px; flex-wrap:wrap;">' +
+                        '<button class="btn btn-green btn-sm" onclick="openSettlePendingModal(' + i + ')">💵 Pay</button>' +
+                        '<button class="btn btn-red btn-sm" onclick="openConvertPendingCreditModal(' + i + ')">💳 Credit</button>' +
+                        (hasPermission('canDeleteRecords') ? '<button onclick="deletePendingBill(' + i + ')" class="icon-del-btn">🗑️</button>' : '') + '</div></td></tr>';
+                }).join('');
+                html += '<div class="bento-surface summary-box"><table class="report-table"><tr><th>Customer</th><th>Table / Bill ID</th><th>Time & Date</th><th>Amount</th><th>Status</th><th>Actions</th></tr>' + pbRows + '</table></div>';
+            }
+        }
+        else if (currentTab === 'credit') {
+            var qVal = document.getElementById('creditSearchInput') ? document.getElementById('creditSearchInput').value : '';
+            html += '<div class="page-title-row bento-surface"><div><h2>' + tObj.creditManagementTitle + '</h2><p>' + tObj.creditManagementSub + '</p></div></div>' +
+                '<div class="bento-surface summary-box" style="margin-bottom:16px;"><div class="summary-header"><span>' + tObj.addNewCreditTitle + '</span></div>' +
+                '<div style="display:grid; grid-template-columns:2fr 1fr 1fr; gap:10px; align-items:end;">' +
+                '<div class="form-group" style="margin-bottom:0;"><label>' + tObj.customerName + '</label><input type="text" id="creditNameInput" placeholder="Enter customer name"></div>' +
+                '<div class="form-group" style="margin-bottom:0;"><label>' + tObj.amountRs + '</label><input type="number" id="creditAmountInput" placeholder="0"></div>' +
+                '<button class="btn-orange" style="height:40px;" onclick="addCreditRecord()">' + tObj.addCreditBtn + '</button></div></div>' +
+                '<div class="bento-surface summary-box"><div class="summary-header"><span>' + tObj.creditLedgerTitle + '</span>' +
+                '<input type="text" id="creditSearchInput" value="' + qVal + '" placeholder="🔍 Search player name..." oninput="filterCreditTable(this.value)" style="max-width:220px; padding:7px 12px; border:1.5px solid var(--border-color); background:var(--bg-main); color:var(--text-main); border-radius:12px; font-size:12px;"></div>' +
+                '<div id="creditTableContainer">' + buildCreditTableHtml(qVal) + '</div></div>';
+        }
+        else if (currentTab === 'players') {
+            var pRows = playersList.slice().reverse().map(function(p, revIdx) {
+                var realIdx = playersList.length - 1 - revIdx;
+                return '<tr><td><b>' + p.name + '</b></td><td>' + p.phone + '</td><td style="color:var(--accent-emerald-mid); font-weight:bold;">' + p.membership + '</td>' +
+                    '<td style="color:var(--text-muted);">' + p.joinedDate + '</td><td>' + (hasPermission('canDeleteRecords') ? '<button onclick="deletePlayerMember(' + realIdx + ')" class="icon-del-btn">🗑️</button>' : '—') + '</td></tr>';
+            }).join('');
+            html += '<div class="page-title-row bento-surface"><div><h2>' + tObj.playersTitle + '</h2><p>' + tObj.playersSub + '</p></div></div>' +
+                '<div class="bento-surface summary-box" style="margin-bottom:16px;"><div class="summary-header"><span>' + tObj.addNewPlayerTitle + '</span></div>' +
+                '<div style="display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:10px; align-items:end;">' +
+                '<div class="form-group" style="margin-bottom:0;"><label>' + tObj.playerName + '</label><input type="text" id="playerNameInput" placeholder="Player Name"></div>' +
+                '<div class="form-group" style="margin-bottom:0;"><label>' + tObj.phone + '</label><input type="text" id="playerPhoneInput" placeholder="Phone"></div>' +
+                '<div class="form-group" style="margin-bottom:0;"><label>' + tObj.membershipType + '</label><select id="playerMembershipType"><option>Regular Member</option><option>VIP Member</option><option>Monthly Pass</option></select></div>' +
+                '<button class="btn-orange" style="height:40px;" onclick="addPlayerMember()">' + tObj.addPlayerBtn + '</button></div></div>' +
+                '<div class="bento-surface summary-box"><div class="summary-header"><span>' + tObj.registeredPlayersTitle + '</span></div>' +
+                (playersList.length ? '<table class="report-table"><tr><th>Name</th><th>' + tObj.phone + '</th><th>' + tObj.membershipType + '</th><th>Joined</th><th>Action</th></tr>' + pRows + '</table>' : '<div style="text-align:center; color:var(--text-muted); padding:20px;">' + tObj.noPlayersMsg + '</div>') + '</div>';
+        }
+        else if (currentTab === 'staff') {
+            var sRows = staffList.map(function(s, i) {
+                var tags = getPermissionLabels(s.permissions);
+                var permHtml = tags.length ? tags.map(function(tag) { return '<span class="perm-badge">' + tag + '</span>'; }).join('') : '<span style="color:var(--text-muted); font-size:11px;">Basic View</span>';
+                return '<tr><td><b>' + s.name + '</b><br><span style="font-size:11px; color:var(--text-muted);">' + s.phone + '</span></td>' +
+                    '<td style="color:var(--accent-emerald-mid); font-weight:bold;">' + s.role + '</td><td><b>' + s.username + '</b></td>' +
+                    '<td style="text-align:left; max-width:220px;">' + permHtml + '</td><td style="color:var(--accent-green); font-weight:bold;">' + s.status + '</td>' +
+                    '<td>' + (hasPermission('canManageStaff') ? '<button onclick="deleteStaffMember(' + i + ')" class="icon-del-btn" style="font-size:14px;">🗑️</button>' : 'Restricted') + '</td></tr>';
+            }).join('');
+            var logRows = staffActivityLogs.slice().reverse().map(function(l) {
+                return '<tr><td><b>' + (l.staffName || l.username) + '</b></td><td style="color:var(--accent-emerald-mid); font-weight:bold;">' + l.action + '</td><td style="color:var(--text-muted);">' + l.time + '</td></tr>';
+            }).join('');
+
+            html += '<div class="page-title-row bento-surface"><div><h2>' + tObj.staffTitle + '</h2><p>' + tObj.staffSub + '</p></div>' +
+                (hasPermission('canManageStaff') ? '<button class="btn" style="flex:none; background:var(--text-main); color:var(--bg-card); border:none; padding:9px 18px; border-radius:14px;" onclick="openAddStaffModal()">' + tObj.addStaffBtn + '</button>' : '') + '</div>' +
+                '<div class="bento-surface summary-box" style="margin-bottom:16px;"><div class="summary-header"><span>' + tObj.staffListTitle + '</span></div>' +
+                (staffList.length ? '<table class="report-table"><tr><th>Name</th><th>' + tObj.role + '</th><th>' + tObj.loginUsername + '</th><th>Access</th><th>' + tObj.status + '</th><th>' + tObj.actions + '</th></tr>' + sRows + '</table>' : '<div style="text-align:center; color:var(--text-muted); padding:20px;">' + tObj.noStaffMsg + '</div>') + '</div>' +
+                '<div class="bento-surface summary-box"><div class="summary-header"><span>' + tObj.staffHistoryTitle + '</span></div>' +
+                (staffActivityLogs.length ? '<table class="report-table"><tr><th>Name</th><th>Activity</th><th>Date & Time</th></tr>' + logRows + '</table>' : '<div style="text-align:center; color:var(--text-muted); padding:20px;">' + tObj.noStaffHistoryMsg + '</div>') + '</div>';
+        }
+        else if (currentTab === 'reports') {
+            var today = new Date().toISOString().split('T')[0];
+            var fVal = document.getElementById('filterFromDate') ? document.getElementById('filterFromDate').value : '';
+            var tVal = document.getElementById('filterToDate') ? document.getElementById('filterToDate').value : '';
+            var rQ = document.getElementById('reportSearchInput') ? document.getElementById('reportSearchInput').value : '';
+
+            html += '<div class="page-title-row bento-surface"><div><h2>Snooker Reports & Ledger Dashboard</h2><p>Complete billing history and session reports</p></div></div>' +
+                '<div class="bento-surface" style="display:flex; gap:10px; margin-bottom:16px; padding:14px; align-items:center; flex-wrap:wrap;">' +
+                '<div style="flex:1; min-width:140px;"><span class="field-hint">From Date:</span><input type="date" id="filterFromDate" value="' + (fVal || today) + '" onchange="render()" style="width:100%; padding:8px 10px; font-size:12.5px; border:1.5px solid var(--border-color); background:var(--bg-main); color:var(--text-main); border-radius:12px;"></div>' +
+                '<div style="flex:1; min-width:140px;"><span class="field-hint">To Date:</span><input type="date" id="filterToDate" value="' + (tVal || today) + '" onchange="render()" style="width:100%; padding:8px 10px; font-size:12.5px; border:1.5px solid var(--border-color); background:var(--bg-main); color:var(--text-main); border-radius:12px;"></div>' +
+                '<div style="flex:1; min-width:180px;"><span class="field-hint">Search Player / Table:</span><input type="text" id="reportSearchInput" value="' + rQ + '" placeholder="🔍 Search name..." oninput="filterReportsTable(this.value)" style="width:100%; padding:8px 12px; font-size:13px; border:1.5px solid var(--border-color); background:var(--bg-main); color:var(--text-main); border-radius:12px;"></div>' +
+                '<div style="padding-top:16px;"><button class="btn" style="flex:none; padding:8px 14px; background:var(--text-main); color:var(--bg-card); border:none;" onclick="resetDateFilter()">Reset Filters</button></div></div>' +
+                '<div class="bento-surface summary-box"><div class="summary-header"><span>📋 Session Records</span></div><div id="reportsTableContainer">' + buildReportsTableHtml(rQ, fVal, tVal) + '</div></div>' +
+                (hasPermission('canDeleteRecords') ? '<div style="margin-top:16px;"><button class="btn btn-red" style="flex:none; padding:9px 16px;" onclick="clearReportsHistory()">Clear All Reports History</button></div>' : '');
+        }
+        else if (currentTab === 'closingHistory') {
+            var cRows = dailyClosings.slice().reverse().map(function(c, revIdx) {
+                var realIdx = dailyClosings.length - 1 - revIdx;
+                return '<tr><td><b>' + c.date + '</b></td><td style="color:var(--accent-emerald-mid); font-weight:bold;">' + (c.startTime || 'N/A') + '</td>' +
+                    '<td style="color:var(--accent-green); font-weight:bold;">' + (c.endTime || 'N/A') + '</td><td style="color:var(--accent-green); font-weight:bold;">Rs ' + c.totalIncome + '</td>' +
+                    '<td style="color:var(--accent-red); font-weight:bold;">Rs ' + c.totalExpense + '</td><td style="color:var(--accent-emerald-mid); font-weight:800;">Rs ' + c.netProfit + '</td>' +
+                    '<td>' + (hasPermission('canDeleteRecords') ? '<button class="btn btn-red btn-sm" onclick="deleteSingleClosing(' + realIdx + ')">🗑️</button>' : 'N/A') + '</td></tr>';
+            }).join('');
+            html += '<div class="page-title-row bento-surface"><div><h2>📜 Daily Closing History Records</h2><p>Review past shifts with Start/End Time Stamps and daily summaries</p></div></div>' +
+                '<div class="bento-surface summary-box">' + (dailyClosings.length ? '<table class="report-table"><tr><th>Date</th><th>Start Time</th><th>End Time</th><th>Collected</th><th>Expenses</th><th>Net Profit</th><th>Action</th></tr>' + cRows + '</table>' : '<div style="text-align:center; color:var(--text-muted); padding:28px;">No closing history records found.</div>') + '</div>' +
+                (hasPermission('canDeleteRecords') ? '<div style="margin-top:16px;"><button class="btn btn-red" style="flex:none; padding:9px 16px;" onclick="clearDailyClosingHistory()">Clear All Closing History</button></div>' : '');
+        }
+
+        document.getElementById('app').innerHTML = html;
+    }
+
+    function buildCreditTableHtml(query) {
+        var tObj = dict[currentLang], q = (query || '').trim().toLowerCase(), rows = '';
+        for (var i = creditList.length - 1; i >= 0; i--) {
+            var c = creditList[i];
+            if (q && !c.name.toLowerCase().includes(q)) continue;
+            var col = c.status === 'Settled' ? 'var(--accent-green)' : 'var(--accent-red)';
+            rows += '<tr><td><b>👤 ' + c.name + '</b></td><td style="color:var(--text-muted);">' + c.date + '</td>' +
+                '<td style="font-weight:bold; color:var(--accent-emerald-mid);">Rs ' + c.amount + '</td><td style="color:' + col + '; font-weight:bold;">' + c.status + '</td>' +
+                '<td><div style="display:flex; justify-content:center; gap:6px; flex-wrap:wrap;">' +
+                '<button class="btn btn-sm" style="background:#3b82f6; color:#fff; border:none;" onclick="openCustomerCreditHistory(' + i + ')">📜 History</button>' +
+                (c.status === 'Pending' ? '<button class="btn btn-green btn-sm" onclick="settleCreditRecord(' + i + ')">' + tObj.settleBtn + '</button>' : '') +
+                '<button class="btn btn-whatsapp btn-sm" onclick="shareCreditOnWhatsApp(\'' + c.name.replace(/'/g, "\\'") + '\', ' + c.amount + ')">' + tObj.whatsapp + '</button>' +
+                (hasPermission('canDeleteRecords') ? '<button onclick="deleteCreditRecord(' + i + ')" class="icon-del-btn">🗑️</button>' : '') + '</div></td></tr>';
+        }
+        return rows ? '<table class="report-table"><tr><th>' + tObj.customerName + '</th><th>Date & Time</th><th>' + tObj.amountRs + '</th><th>' + tObj.status + '</th><th>' + tObj.actions + '</th></tr>' + rows + '</table>'
+                    : '<div style="text-align:center; color:var(--text-muted); padding:20px;">' + tObj.noCreditMsg + '</div>';
+    }
+
+    function filterCreditTable(val) {
+        var box = document.getElementById('creditTableContainer');
+        if (box) box.innerHTML = buildCreditTableHtml(val);
+    }
+
+    function buildReportsTableHtml(query, fromDate, toDate) {
+        var q = (query || '').trim().toLowerCase(), rows = '';
+        for (var i = sessionReports.length - 1; i >= 0; i--) {
+            var r = sessionReports[i];
+            var d = r.rawDate || (r.dateStr ? r.dateStr.split(' ')[0] : '');
+            if (fromDate && d < fromDate) continue;
+            if (toDate && d > toDate) continue;
+            if (q && !(r.customerName || '').toLowerCase().includes(q) && !(r.tableName || '').toLowerCase().includes(q)) continue;
+
+            rows += '<tr><td><b>' + r.tableName + '</b><br><span style="color:var(--text-muted);">' + r.gameId + '</span></td>' +
+                '<td>' + (r.customerName ? '<b>👤 ' + r.customerName + '</b>' : '<span style="color:var(--text-muted);">Walk-in</span>') + '</td>' +
+                '<td style="color:var(--accent-emerald-mid); font-weight:bold;">' + (r.duration || 'N/A') + '</td>' +
+                '<td>' + r.dateStr + '</td><td style="color:var(--accent-emerald-mid); font-weight:bold;">' + (r.paymentMethod || 'Cash') + '</td>' +
+                '<td style="color:var(--accent-green); font-weight:800;">Rs ' + r.totalCost + '</td>' +
+                '<td><div style="display:flex; justify-content:center; gap:6px;"><button class="btn-orange btn-sm" style="width:auto;" onclick="openInvoice(' + i + ')">📄 Bill</button>' +
+                (hasPermission('canDeleteRecords') ? '<button class="btn btn-red btn-sm" onclick="deleteSingleReport(' + i + ')">🗑️</button>' : '') + '</div></td></tr>';
+        }
+        return rows ? '<table class="report-table"><tr><th>Table/ID</th><th>Loser / Name</th><th>Total Time</th><th>Date</th><th>Method</th><th>Total Bill</th><th>Actions</th></tr>' + rows + '</table>'
+                    : '<div style="text-align:center; color:var(--text-muted); padding:28px;">No session reports found matching your filters.</div>';
+    }
+
+    function filterReportsTable(val) {
+        var box = document.getElementById('reportsTableContainer');
+        if (!box) return;
+        var fVal = document.getElementById('filterFromDate') ? document.getElementById('filterFromDate').value : '';
+        var tVal = document.getElementById('filterToDate') ? document.getElementById('filterToDate').value : '';
+        box.innerHTML = buildReportsTableHtml(val, fVal, tVal);
+    }
+
+    render();
+</script>
+</body>
+</html>
+
+

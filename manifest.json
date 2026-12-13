@@ -1,0 +1,16 @@
+﻿{
+  "name": "AA Snooker Club",
+  "short_name": "SnookerClub",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#0b0f0e",
+  "theme_color": "#f97316",
+  "icons": [
+    {
+      "src": "image_1.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
+
