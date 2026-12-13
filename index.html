@@ -83,7 +83,6 @@
             96% { transform: scaleY(0.1); }
         }
 
-        /* --- Animated Green & White Split Login Screen --- */
         #loginScreen {
             display: flex;
             flex-direction: column;
@@ -2200,7 +2199,6 @@
         box.style.display = 'block';
     }
 
-    /* --- Multi-Select Cart Grid for Counter Sale & Table Extras --- */
     function renderMultiSelectItemGrid(containerId, cartObj, summaryId) {
         var box = document.getElementById(containerId);
         box.innerHTML = '';
@@ -2585,27 +2583,27 @@
 
     function renderSidePendingStatusCard() {
         var entries = [];
+        pendingBillsList.forEach(function(pb) {
+            entries.push({ name: pb.customerName, sub: 'Pending Bill (' + pb.tableName + ')', amount: pb.totalAmount });
+        });
         creditList.forEach(function(c) {
             if (c.status === 'Pending') {
-                entries.push({ name: c.name, sub: 'Credit Due • ' + c.date, amount: c.amount, targetTab: 'credit' });
+                entries.push({ name: c.name, sub: 'Credit Due • ' + c.date, amount: c.amount });
             }
-        });
-        pendingBillsList.forEach(function(pb) {
-            entries.push({ name: pb.customerName, sub: 'Draft Bill (' + pb.tableName + ')', amount: pb.totalAmount, targetTab: 'pendingBills' });
         });
 
         var totalPending = entries.reduce(function(s, e) { return s + e.amount; }, 0);
         var listHtml = entries.length
             ? entries.slice().reverse().slice(0, 5).map(function(e) {
-                return '<div class="pending-person-row" onclick="switchTab(\'' + e.targetTab + '\')">' +
+                return '<div class="pending-person-row" onclick="switchTab(\'pendingBills\')">' +
                     '<div style="min-width:0;"><div class="pending-person-name">👤 ' + e.name + '</div><div class="pending-person-sub">' + e.sub + '</div></div>' +
                     '<div class="pending-person-amt">Rs ' + e.amount + '</div></div>';
             }).join('')
-            : '<div style="text-align:center; padding:14px 10px; color:var(--text-muted); font-size:12px; background:var(--bg-main); border-radius:12px; border:1px dashed var(--border-color);">✨ No pending dues right now</div>';
+            : '<div style="text-align:center; padding:14px 10px; color:var(--text-muted); font-size:12px; background:var(--bg-main); border-radius:12px; border:1px dashed var(--border-color);">✨ No pending bills right now</div>';
 
         return '<div class="bento-surface pending-status-card">' +
             '<div class="summary-header"><span>⏳ Pending Status</span><span class="pending-count-pill ' + (entries.length ? '' : 'clean') + '">' + entries.length + ' Pending</span></div>' +
-            '<div class="pending-total-banner"><div><div class="pending-total-label">Total Pending Amount</div><div class="pending-total-amount">Rs ' + totalPending + '</div></div><span style="font-size:18px;">💳</span></div>' +
+            '<div class="pending-total-banner"><div><div class="pending-total-label">Total Pending Amount</div><div class="pending-total-amount">Rs ' + totalPending + '</div></div><span style="font-size:18px;">⏳</span></div>' +
             '<div class="pending-people-list">' + listHtml + '</div>' +
             '<button class="view-list-btn" onclick="switchTab(\'pendingBills\')"><span>📋 View List</span><span>→</span></button>' +
             '</div>';
@@ -2661,9 +2659,9 @@
                 '</div></div>';
         }
         else if (currentTab === 'tables') {
-            var tableHeaderBtns = '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+            var tableHeaderBtns = '<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">' +
                 (hasPermission('canHandleSalesAndCredit') ? '<button class="btn" style="flex:none; background:var(--accent-emerald-mid); color:#fff; border:none; padding:9px 16px; border-radius:14px;" onclick="openCounterSaleModal()">📦 ' + tObj.counterSale + '</button>' : '') +
-                (hasPermission('canHandleSalesAndCredit') ? '<button class="btn" style="flex:none; background:#f59e0b; color:#fff; border:none; padding:9px 16px; border-radius:14px;" onclick="switchTab(\'pendingBills\')">⏳ Pending (' + pendingBillsList.length + ')</button>' : '') +
+                (hasPermission('canHandleSalesAndCredit') ? '<button class="btn" id="tablesPendingBtn" style="flex:none; background:#f59e0b; color:#fff; border:none; padding:9px 16px; border-radius:14px;" onclick="switchTab(\'pendingBills\')">⏳ Pending (' + pendingBillsList.length + ')</button>' : '') +
                 (hasPermission('canManageTables') ? '<button class="btn" style="flex:none; background:var(--text-main); color:var(--bg-card); border:none; padding:9px 18px; border-radius:14px;" onclick="openAddTableModal()">' + tObj.newTableBtn + '</button>' : '') +
                 '</div>';
 
