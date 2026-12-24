@@ -3,11 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title id="pageTitle">A A Snooker Club Management</title>
+    <title id="pageTitle">A. A Snooker Club Management</title>
 
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#163a24">
     <link rel="icon" type="image/png" href="logo.png">
+    <link rel="preload" as="image" href="logo.png">
+    <link rel="preload" as="image" href="logo1.png">
+    <link rel="preload" as="image" href="table-bg.jpg">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -600,7 +603,7 @@
 
         .snooker-table-banner {
             width: 100%; height: 130px;
-            background: url('table-bg.jpg') center/100% 100% no-repeat;
+            background: #143d24 url('table-bg.jpg') center/100% 100% no-repeat;
             border-radius: 16px; display: flex; align-items: center; justify-content: center;
             margin-bottom: 12px; position: relative; border: 1px solid var(--border-color); overflow: hidden; padding: 8px;
         }
@@ -641,6 +644,21 @@
         }
         .action-buttons { display: flex; gap: 6px; margin-top: 12px; }
         .empty-msg { text-align: center; color: var(--text-muted); padding: 36px; grid-column: 1 / -1; }
+
+        .extra-row-chip {
+            display: flex; justify-content: space-between; align-items: center; gap: 6px;
+            padding: 5px 7px; margin-bottom: 4px; border-radius: 10px;
+            background: var(--bg-main); border: 1px solid var(--border-color); font-size: 11.5px;
+        }
+        .extra-qty-pill {
+            background: var(--accent-emerald-mid); color: #fff;
+            font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 999px; margin-left: 4px;
+        }
+        .extra-mini-btn {
+            width: 20px; height: 20px; border-radius: 6px; border: 1px solid var(--border-color);
+            background: var(--bg-card); color: var(--text-main); font-weight: 800; cursor: pointer;
+            font-size: 12px; line-height: 1; display: inline-flex; align-items: center; justify-content: center;
+        }
 
         .modal-overlay {
             position: fixed; inset: 0; background: rgba(15, 23, 18, 0.55); backdrop-filter: blur(6px);
@@ -730,10 +748,10 @@
     <div class="auth-shell">
         <div class="auth-form-side">
             <div class="auth-brand-top">
-                <img src="logo.png" alt="Club Logo">
+                <img src="logo.png" alt="Club Logo" data-asset="logo.png">
                 <div>
                     <div style="font-size:10.5px; font-weight:800; color:#10b981; text-transform:uppercase; letter-spacing:0.8px;">Club Portal</div>
-                    <div style="font-size:13.5px; font-weight:800; color:#163a24;">Snooker Club Management</div>
+                    <div style="font-size:13.5px; font-weight:800; color:#163a24;">A. A Snooker Club</div>
                 </div>
             </div>
 
@@ -769,8 +787,8 @@
 <aside class="sidebar" id="sidebarNav">
     <div class="sidebar-brand">
         <div style="display: flex; align-items: center; gap: 8px; overflow: hidden;">
-            <img src="logo.png" alt="Logo" style="height: 26px; width: 26px; border-radius: 8px; object-fit: contain; flex-shrink: 0;">
-            <span id="sidebarBrandName" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px;">Double Smoker Club</span>
+            <img src="logo.png" alt="Logo" data-asset="logo.png" style="height: 26px; width: 26px; border-radius: 8px; object-fit: contain; flex-shrink: 0;">
+            <span id="sidebarBrandName" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px;">A. A Snooker Club</span>
         </div>
     </div>
     <ul class="sidebar-menu">
@@ -888,7 +906,7 @@
     <div class="modal">
         <h2>📦 Add Extra Items to Table</h2>
         <div class="form-group">
-            <label>Player / Person Name (Optional)</label>
+            <label>Player / Person Name (Same name adds to existing qty, new name creates separate line)</label>
             <input type="text" id="tableExtraBuyerName" placeholder="e.g. Ali / Walk-in" oninput="handleGeneralNameSuggest(this.value, 'tableExtraNameSuggestions', 'tableExtraBuyerName')">
             <div id="tableExtraNameSuggestions" class="suggestions-dropdown"></div>
         </div>
@@ -932,7 +950,7 @@
 <div class="modal-overlay" id="clubProfileModal">
     <div class="modal">
         <h2>🏢 Club Profile & Settings</h2>
-        <div class="form-group"><label>Club Name</label><input type="text" id="clubNameInput" placeholder="e.g. Double Smoker Club"></div>
+        <div class="form-group"><label>Club Name</label><input type="text" id="clubNameInput" placeholder="e.g. A. A Snooker Club"></div>
         <div class="form-group">
             <label>Theme Mode</label>
             <select id="clubThemeSelect">
@@ -1100,6 +1118,44 @@
 </div>
 
 <script>
+    var ASSET_CACHE_KEY = 'aa_snooker_asset_cache_v1';
+    var CLUB_ASSETS = ['logo.png', 'logo1.png', 'table-bg.jpg'];
+
+    function preloadAndCacheAssets() {
+        var cachedMap = {};
+        try { cachedMap = JSON.parse(localStorage.getItem(ASSET_CACHE_KEY) || '{}'); } catch (e) {}
+
+        CLUB_ASSETS.forEach(function(src) {
+            var img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = function() {
+                if (img.decode) img.decode().catch(function() {});
+                try {
+                    var canvas = document.createElement('canvas');
+                    canvas.width = img.naturalWidth || 128;
+                    canvas.height = img.naturalHeight || 128;
+                    var ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0);
+                    var dataUrl = canvas.toDataURL('image/png', 0.85);
+                    if (dataUrl && dataUrl.length < 350000) {
+                        cachedMap[src] = dataUrl;
+                        localStorage.setItem(ASSET_CACHE_KEY, JSON.stringify(cachedMap));
+                    }
+                } catch (e) {}
+            };
+            img.onerror = function() {
+                if (cachedMap[src]) {
+                    document.querySelectorAll('img[data-asset="' + src + '"]').forEach(function(el) {
+                        el.src = cachedMap[src];
+                    });
+                }
+            };
+            img.src = cachedMap[src] || src;
+        });
+    }
+
+    preloadAndCacheAssets();
+
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', function() {
             navigator.serviceWorker.register('sw.js').catch(function(err) { console.log('SW error:', err); });
@@ -1122,7 +1178,7 @@
 
     var currentUserUid = null, ownerUid = null, currentTab = 'dashboard';
     var isUserStaff = false, loggedInStaffName = "", currentLang = 'en';
-    var clubName = "Double Smoker Club", currentTheme = "light", isShiftActive = false;
+    var clubName = "A. A Snooker Club", currentTheme = "light", isShiftActive = false;
 
     var currentStaffPermissions = {
         canManageTables: true, canViewReports: true, canHandleSalesAndCredit: true,
@@ -1142,6 +1198,52 @@
 
     function openModal(id) { document.getElementById(id).style.display = 'flex'; }
     function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    function normalizeExtraEntry(ext) {
+        if (ext && ext.baseName !== undefined) {
+            var qty = Math.max(1, parseInt(ext.qty) || 1);
+            var price = parseInt(ext.price) || 0;
+            return { baseName: ext.baseName, buyer: (ext.buyer || '').trim(), price: price, qty: qty };
+        }
+        var raw = (ext && ext.name) ? String(ext.name) : 'Extra';
+        var buyer = '';
+        var match = raw.match(/^(.*?)\s*\(([^()]+)\)\s*$/);
+        var baseName = raw;
+        if (match) { baseName = match[1].trim(); buyer = match[2].trim(); }
+        return { baseName: baseName, buyer: buyer, price: parseInt(ext && ext.price) || 0, qty: 1 };
+    }
+
+    function normalizeTableExtras(t) {
+        if (!t || !Array.isArray(t.extras)) { if (t) t.extras = []; return; }
+        var grouped = [];
+        t.extras.forEach(function(rawExt) {
+            var item = normalizeExtraEntry(rawExt);
+            var key = item.baseName.toLowerCase() + '||' + item.buyer.toLowerCase() + '||' + item.price;
+            var existing = grouped.find(function(g) {
+                return (g.baseName.toLowerCase() + '||' + g.buyer.toLowerCase() + '||' + g.price) === key;
+            });
+            if (existing) existing.qty += item.qty;
+            else grouped.push(item);
+        });
+        t.extras = grouped;
+    }
+
+    function getExtraSubtotal(ext) {
+        var n = normalizeExtraEntry(ext);
+        return n.price * n.qty;
+    }
+
+    function getExtrasTotal(t) {
+        normalizeTableExtras(t);
+        return t.extras.reduce(function(sum, ext) { return sum + getExtraSubtotal(ext); }, 0);
+    }
+
+    function formatExtraLabel(ext) {
+        var n = normalizeExtraEntry(ext);
+        var label = n.baseName + (n.qty > 1 ? ' x' + n.qty : '');
+        if (n.buyer) label += ' (' + n.buyer + ')';
+        return label;
+    }
 
     function nowStamp() {
         var now = new Date();
@@ -1415,7 +1517,7 @@
                 if (timerEl) timerEl.innerText = formatTime(t.seconds);
                 var billEl = document.getElementById('tableLiveBill_' + i);
                 if (billEl && t.gameType !== 'single') {
-                    var extrasSum = t.extras.reduce(function(sum, item) { return sum + item.price; }, 0);
+                    var extrasSum = getExtrasTotal(t);
                     var rate = t.gameType === 'century' ? (clubRates.century || 5) : clubRates.minute;
                     billEl.innerText = 'Rs ' + (Math.max(1, Math.ceil(t.seconds / 60)) * rate + extrasSum);
                 }
@@ -1569,11 +1671,12 @@
     }
 
     function applyLoadedData(data) {
-        clubName = data.clubName || "Double Smoker Club";
+        clubName = "A. A Snooker Club";
         currentTheme = data.currentTheme || "light";
         isShiftActive = data.isShiftActive !== undefined ? data.isShiftActive : false;
         clubRates = data.clubRates || { single: 300, century: 5, minute: 5 };
         tables = Array.isArray(data.tables) ? data.tables : [];
+        tables.forEach(normalizeTableExtras);
         creditList = data.creditList || [];
         pendingBillsList = data.pendingBillsList || [];
         playersList = data.playersList || [];
@@ -1767,6 +1870,17 @@
         saveData(); render();
     }
 
+    function adjustTableExtraQty(tIndex, extIndex, delta) {
+        if (!hasPermission('canManageTables')) return;
+        var t = tables[tIndex];
+        if (!t || !t.extras[extIndex]) return;
+        normalizeTableExtras(t);
+        var nextQty = t.extras[extIndex].qty + delta;
+        if (nextQty <= 0) t.extras.splice(extIndex, 1);
+        else t.extras[extIndex].qty = nextQty;
+        saveData(); render();
+    }
+
     function removeExtra(tIndex, extIndex) {
         if (!hasPermission('canManageTables')) return;
         tables[tIndex].extras.splice(extIndex, 1);
@@ -1799,6 +1913,7 @@
         if (!hasPermission('canManageTables')) { showCustomAlert("Restricted", "You don't have permission to end sessions."); return; }
         selectedTableIndex = index;
         var t = tables[index];
+        normalizeTableExtras(t);
         t.timeFrozen = true;
         saveData();
 
@@ -1824,9 +1939,11 @@
         if (t.extras.length > 0) {
             html += '<span class="field-hint" style="margin-bottom:6px;">Select Items Being Paid For Now:</span>';
             t.extras.forEach(function(ext, idx) {
+                var n = normalizeExtraEntry(ext);
+                var sub = getExtraSubtotal(n);
                 html += '<div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-main); padding:8px; border-radius:12px; margin-bottom:6px; border:1px solid var(--border-color); font-size:13px;">' +
-                    '<span>' + ext.name + ' (Rs ' + ext.price + ')</span>' +
-                    '<label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" class="end-extra-checkbox" data-index="' + idx + '" data-price="' + ext.price + '" onchange="calcEndSessionTotal()"> Include</label></div>';
+                    '<span>' + formatExtraLabel(n) + ' (Rs ' + sub + ')</span>' +
+                    '<label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" class="end-extra-checkbox" data-index="' + idx + '" data-price="' + sub + '" onchange="calcEndSessionTotal()"> Include</label></div>';
             });
         }
 
@@ -1906,14 +2023,16 @@
 
     function executeEndSession(action) {
         var t = tables[selectedTableIndex];
+        normalizeTableExtras(t);
         var paidMatches = t.gameType === 'single' ? Math.max(1, parseInt(document.getElementById('endMatchesInput').value) || t.matches) : 0;
         var matchesCost = getTableGameBill(t, paidMatches);
 
         var paidExtrasList = [], unpaidExtras = [];
         document.querySelectorAll('.end-extra-checkbox').forEach(function(chk) {
             var idx = parseInt(chk.getAttribute('data-index'));
-            if (chk.checked) paidExtrasList.push({ name: t.extras[idx].name, price: t.extras[idx].price });
-            else unpaidExtras.push(t.extras[idx]);
+            var n = normalizeExtraEntry(t.extras[idx]);
+            if (chk.checked) paidExtrasList.push({ name: formatExtraLabel(n), price: getExtraSubtotal(n) });
+            else unpaidExtras.push(n);
         });
         var extrasCost = paidExtrasList.reduce(function(s, x) { return s + x.price; }, 0);
 
@@ -2334,9 +2453,17 @@
         }
         var buyer = document.getElementById('tableExtraBuyerName').value.trim();
         if (t) {
+            normalizeTableExtras(t);
             details.items.forEach(function(it) {
-                for (var q = 0; q < it.qty; q++) {
-                    t.extras.push({ name: buyer ? (it.name + ' (' + buyer + ')') : it.name, price: it.price });
+                var key = it.name.toLowerCase() + '||' + buyer.toLowerCase() + '||' + it.price;
+                var existing = t.extras.find(function(g) {
+                    var n = normalizeExtraEntry(g);
+                    return (n.baseName.toLowerCase() + '||' + n.buyer.toLowerCase() + '||' + n.price) === key;
+                });
+                if (existing) {
+                    existing.qty = (parseInt(existing.qty) || 1) + it.qty;
+                } else {
+                    t.extras.push({ baseName: it.name, buyer: buyer, price: it.price, qty: it.qty });
                 }
             });
             saveData(); closeModal('selectExtraModal'); render();
@@ -2627,8 +2754,7 @@
             var minuteSales = todayReports.filter(function(r) { return r.gameType === 'minute'; }).reduce(function(s, r) { return s + r.totalCost; }, 0);
 
             var activeBill = tables.filter(function(t) { return t.occupied; }).reduce(function(sum, t) {
-                var ex = t.extras.reduce(function(a, b) { return a + b.price; }, 0);
-                return sum + getTableGameBill(t) + ex;
+                return sum + getTableGameBill(t) + getExtrasTotal(t);
             }, 0);
 
             html += '<div class="page-title-row bento-surface"><div><h2>' + tObj.dashboard + '</h2><p>' + new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) + '</p></div><button class="btn" style="flex:none;" onclick="render()">🔄 Refresh</button></div>';
@@ -2676,7 +2802,8 @@
             } else {
                 html += '<div class="tables-grid-layout">';
                 tables.forEach(function(t, i) {
-                    var extrasSum = t.extras.reduce(function(s, x) { return s + x.price; }, 0);
+                    normalizeTableExtras(t);
+                    var extrasSum = getExtrasTotal(t);
                     var bill = getTableGameBill(t) + extrasSum;
                     var rate = getTableRate(t.gameType);
                     var modeLabel = t.gameType === 'century' ? 'Century' : t.gameType === 'minute' ? 'Per Minute' : 'Single Frame';
@@ -2685,7 +2812,7 @@
                         : '<div class="table-status-tag status-available"><span class="status-dot available"></span>' + tObj.available + '</div>';
 
                     html += '<div class="bento-surface table-card ' + (t.occupied ? 'occupied-card' : '') + '">' +
-                        '<div class="snooker-table-banner">' + tagHtml + '<div class="snooker-graphic"><img src="logo1.png" alt="Club Logo" class="club-logo-img"></div></div>' +
+                        '<div class="snooker-table-banner">' + tagHtml + '<div class="snooker-graphic"><img src="logo1.png" alt="Club Logo" data-asset="logo1.png" class="club-logo-img"></div></div>' +
                         '<div class="table-header"><div class="table-title-area"><div class="badge ' + (t.occupied ? '' : 'gray') + '">' + (i + 1) + '</div><div><h3 style="margin:0; font-size:15px; font-weight:800;">' + t.name + '</h3><span style="color:var(--text-muted); font-size:11.5px;">Rs ' + rate + ' (' + modeLabel + ')</span></div></div>' +
                         (hasPermission('canDeleteRecords') ? '<button onclick="deleteTable(' + i + ')" class="icon-del-btn" style="font-size:14px;">🗑️</button>' : '') + '</div>' +
                         '<div style="font-size:11px; margin-bottom:8px; color:' + (t.lightOn ? 'var(--accent-emerald-mid)' : 'var(--text-muted)') + ';">' + tObj.lightStatus + ': <b>' + (t.lightOn ? tObj.onActive : tObj.off) + '</b>' + (t.startTimeStr ? ' | Started: ' + t.startTimeStr : '') + '</div>';
@@ -2702,7 +2829,15 @@
                         if (t.extras.length) {
                             html += '<hr style="border:0; border-top:1px solid var(--border-color); margin:10px 0;"><div style="margin-bottom:8px;"><span class="field-hint">' + tObj.extrasOnTable + ':</span>' +
                                 t.extras.map(function(ext, x) {
-                                    return '<div style="display:flex; justify-content:space-between; padding:3px 0; font-size:11.5px;"><span>📦 ' + ext.name + '</span><div style="display:flex; gap:6px;"><span>Rs ' + ext.price + '</span><span class="icon-del-btn" onclick="removeExtra(' + i + ', ' + x + ')">🗑️</span></div></div>';
+                                    var n = normalizeExtraEntry(ext);
+                                    var sub = getExtraSubtotal(n);
+                                    return '<div class="extra-row-chip">' +
+                                        '<span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">📦 <b>' + n.baseName + '</b>' + (n.qty > 1 ? '<span class="extra-qty-pill">x' + n.qty + '</span>' : '') + (n.buyer ? ' <span style="color:var(--text-muted);">(' + n.buyer + ')</span>' : '') + '</span>' +
+                                        '<div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">' +
+                                        '<b>Rs ' + sub + '</b>' +
+                                        '<button class="extra-mini-btn" onclick="adjustTableExtraQty(' + i + ', ' + x + ', -1)" title="Decrease qty">−</button>' +
+                                        '<button class="extra-mini-btn" onclick="adjustTableExtraQty(' + i + ', ' + x + ', 1)" title="Increase qty">+</button>' +
+                                        '<span class="icon-del-btn" onclick="removeExtra(' + i + ', ' + x + ')">🗑️</span></div></div>';
                                 }).join('') + '</div>';
                         }
 
@@ -2814,6 +2949,18 @@
         }
 
         document.getElementById('app').innerHTML = html;
+        applyCachedAssetFallback();
+    }
+
+    function applyCachedAssetFallback() {
+        var cachedMap = {};
+        try { cachedMap = JSON.parse(localStorage.getItem(ASSET_CACHE_KEY) || '{}'); } catch (e) {}
+        document.querySelectorAll('img[data-asset]').forEach(function(img) {
+            var key = img.getAttribute('data-asset');
+            if (cachedMap[key] && (!img.complete || img.naturalWidth === 0)) {
+                img.src = cachedMap[key];
+            }
+        });
     }
 
     function buildCreditTableHtml(query) {
@@ -2872,5 +3019,3 @@
 </script>
 </body>
 </html>
-
-
