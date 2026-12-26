@@ -1513,5 +1513,146 @@
 
     render();
 </script>
+<script>
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function wrap(name, fn) { var old = window[name]; window[name] = function () { return fn.apply(this, [old].concat([].slice.call(arguments))); }; }
+  function localDay(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function sum(list) { return list.reduce(function (s, r) { return s + r.amount; }, 0); }
+  function guard(perm) { if (hasPermission(perm)) return true; showCustomAlert('Access Denied', 'Aap ko is kaam ki ijazat nahi.'); return false; }
+
+  /* Basic HTML-injection rok: naam waghera mein < > " ` \ type nahi honge */
+  document.addEventListener('input', function (e) {
+    var el = e.target;
+    if (el.tagName === 'INPUT' && el.type === 'text' && /[<>"`\\]/.test(el.value)) el.value = el.value.replace(/[<>"`\\]/g, '');
+  }, true);
+
+  /* Sahi local date (pehle UTC thi, raat 12 se 5 baje tak ghalat) */
+  window.nowStamp = function () { var n = new Date(); return { now: n, rawDate: localDay(n), dateStr: n.toLocaleDateString() + ' ' + format12HourTimeFromDate(n) }; };
+
+  /* "Aaj" = current shift. Closing par record delete nahi hota, sirf closed mark hota hai */
+  window.isTodayRecord = function (r) { return !r.closed; };
+
+  /* Timer asal waqt se: refresh ya background tab mein seconds gum nahi honge */
+  function syncTimer(t) {
+    if (!t.occupied) return;
+    if (!t.timerStart) t.timerStart = Date.now() - (t.seconds || 0) * 1000;
+    if (t.isPaused || t.timeFrozen) { if (!t.stoppedAt) t.stoppedAt = Date.now(); }
+    else if (t.stoppedAt) { t.timerStart += Date.now() - t.stoppedAt; t.stoppedAt = 0; }
+    t.seconds = Math.floor(((t.stoppedAt || Date.now()) - t.timerStart) / 1000);
+  }
+  function clearTimer(t) { t.timerStart = 0; t.stoppedAt = 0; }
+  setInterval(function () {
+    tables.forEach(function (t, i) { syncTimer(t); var el = $('tableTimer_' + i); if (el && t.occupied) el.innerText = formatTime(t.seconds); });
+  }, 1000);
+  wrap('resetTableState', function (old, t) { old(t); clearTimer(t); });
+  wrap('confirmStartSession', function (old) { var t = tables[selectedTableIndex]; if (t) clearTimer(t); old(); });
+  wrap('togglePauseTable', function (old, i) { if (tables[i]) syncTimer(tables[i]); old(i); if (tables[i]) { syncTimer(tables[i]); saveData(); } });
+  wrap('endSession', function (old, i) { if (tables[i]) syncTimer(tables[i]); old(i); if (tables[i]) { syncTimer(tables[i]); saveData(); } });
+  wrap('closeEndSessionModal', function (old) { old(); var t = tables[selectedTableIndex]; if (t) { syncTimer(t); saveData(); } });
+  wrap('executeEndSession', function (old, action) {
+    var t = tables[selectedTableIndex]; syncTimer(t); old(action);
+    if (t.occupied && t.seconds === 0) { clearTimer(t); syncTimer(t); saveData(); }
+  });
+
+  /* Club name save ho kar wapas load ho, aur purane records closed mark hon */
+  wrap('applyLoadedData', function (old, data) {
+    old(data);
+    clubName = data.clubName || clubName;
+    var limit = localDay(new Date(Date.now() - 2 * 86400000));
+    incomeRecords.concat(expenseRecords).forEach(function (r) { if (r.closed === undefined && r.rawDate < limit) r.closed = true; });
+    updateClubNameUI(); render();
+  });
+
+  window.toggleShiftAction = function () {
+    if (!isShiftActive) { isShiftActive = true; localStorage.setItem('shift_start', nowStamp().dateStr); saveData(); render(); return; }
+    if (tables.some(function (t) { return t.occupied; })) { showCustomAlert('Shift Close Blocked', 'End active tables first.'); return; }
+    showCustomConfirm('Shift Closing', 'Close shift and save summary?', function () {
+      var inc = incomeRecords.filter(isTodayRecord), exp = expenseRecords.filter(isTodayRecord), s = nowStamp();
+      dailyClosings.push({ date: s.now.toLocaleDateString(), startTime: localStorage.getItem('shift_start') || '', endTime: s.dateStr, totalIncome: sum(inc), totalExpense: sum(exp), netProfit: sum(inc) - sum(exp) });
+      inc.concat(exp).forEach(function (r) { r.closed = true; });
+      isShiftActive = false; saveData(); render();
+    });
+  };
+
+  /* Bug fix: pehle ghalat expense delete ho sakta tha */
+  window.removeExpense = function (i) {
+    if (!guard('canDeleteRecords')) return;
+    var rec = expenseRecords.filter(isTodayRecord)[i];
+    if (rec) expenseRecords.splice(expenseRecords.indexOf(rec), 1);
+    saveData(); renderExpenseList(); render();
+  };
+
+  /* Permissions */
+  wrap('resetAllTables', function (old) { if (guard('canDeleteRecords')) old(); });
+  wrap('openRateSettingsModal', function (old) { if (guard('canManageSettings')) old(); });
+  wrap('openClubProfileModal', function (old) { if (guard('canManageSettings')) old(); });
+  wrap('openAddStaffModal', function (old) { if (guard('canManageStaff')) old(); });
+  window.clearIncomeHistory = function () {
+    if (!guard('canDeleteRecords')) return;
+    closeModal('incomeHistoryModal');
+    showCustomConfirm('Clear Income', 'Saari income history delete karein?', function () { incomeRecords = []; saveData(); render(); });
+  };
+  window.applyRolePresetPermissions = function (role) {
+    var p = getDefaultPermissionsForRole(role);
+    Object.keys(p).forEach(function (k) { var el = $('perm' + k.slice(3)); if (el) el.checked = p[k]; });
+  };
+
+  /* Change Password (pehle khaali function tha) */
+  window.updateCustomerPasswordOnly = function () {
+    var o = $('profileOldPassword').value, n = $('profileNewPassword').value;
+    function done() { closeModal('profileSettingsModal'); $('profileOldPassword').value = $('profileNewPassword').value = ''; showCustomAlert('Success', 'Password change ho gaya.'); }
+    if (n.length < 6) return showCustomAlert('Notice', 'Naya password kam az kam 6 characters ka ho.');
+    if (isUserStaff) {
+      var st = staffList.find(function (s) { return s.name === loggedInStaffName; });
+      if (!st || st.password !== o) return showCustomAlert('Error', 'Purana password ghalat hai.');
+      st.password = n; saveData(); return done();
+    }
+    var u = auth.currentUser;
+    if (!u) return;
+    u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, o))
+      .then(function () { return u.updatePassword(n); }).then(done)
+      .catch(function (err) { showCustomAlert('Error', err.message); });
+  };
+
+  /* Backup aur CSV export */
+  function download(name, text, type) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: type })); a.download = name; a.click();
+  }
+  window.exportBackup = function () {
+    if (!guard('canManageSettings')) return;
+    var data = buildStatePayload();
+    data.staffList = staffList.map(function (s) { var c = Object.assign({}, s); delete c.password; return c; });
+    download('club-backup-' + localDay(new Date()) + '.json', JSON.stringify(data, null, 2), 'application/json');
+  };
+  window.exportCSV = function () {
+    if (!guard('canViewReports')) return;
+    function cell(v) { v = String(v == null ? '' : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }
+    var rows = [['Date', 'Table', 'Customer', 'Duration', 'Payment', 'Discount', 'Total']].concat(sessionReports.map(function (r) {
+      return [r.dateStr, r.tableName, r.customerName, r.duration, r.paymentMethod, r.discount, r.totalCost];
+    }));
+    download('bills-' + localDay(new Date()) + '.csv', '\ufeff' + rows.map(function (r) { return r.map(cell).join(','); }).join('\n'), 'text/csv');
+  };
+
+  /* Dashboard: 7 din ka income chart */
+  wrap('render', function (old) {
+    old();
+    if (currentTab !== 'dashboard' || !hasPermission('canViewReports')) return;
+    var days = [6, 5, 4, 3, 2, 1, 0].map(function (n) {
+      var d = new Date(Date.now() - n * 86400000), key = localDay(d);
+      return { label: d.toLocaleDateString('en', { weekday: 'short' }), total: sum(incomeRecords.filter(function (r) { return r.rawDate === key; })) };
+    });
+    var max = Math.max.apply(null, days.map(function (d) { return d.total; }).concat(1));
+    $('app').insertAdjacentHTML('beforeend', '<div class="bento-surface summary-box" style="margin-top:16px"><div class="summary-header"><span>📈 Last 7 days income</span><span style="display:flex;gap:6px"><button class="btn btn-sm" onclick="exportCSV()">CSV</button><button class="btn btn-sm" onclick="exportBackup()">Backup</button></span></div><div style="display:flex;gap:6px;align-items:flex-end;height:150px">' +
+      days.map(function (d) { return '<div style="flex:1;text-align:center;font-size:10px"><div>' + d.total + '</div><div style="height:' + Math.round(d.total / max * 100) + 'px;min-height:3px;background:var(--accent-green);border-radius:6px 6px 0 0"></div><div>' + d.label + '</div></div>'; }).join('') + '</div></div>');
+  });
+
+  /* Print mein sirf bill aaye */
+  var css = document.createElement('style');
+  css.textContent = '@media print{body{overflow:visible;height:auto}body *{visibility:hidden}#invoiceContentArea,#invoiceContentArea *{visibility:visible}#invoiceContentArea{position:fixed;left:0;top:0;width:100%}.modal,.modal-overlay{animation:none;backdrop-filter:none;overflow:visible;box-shadow:none}}';
+  document.head.appendChild(css);
+})();
+</script>
 </body>
 </html>
