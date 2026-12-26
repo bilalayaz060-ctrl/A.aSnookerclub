@@ -189,11 +189,6 @@
         .pending-total-amount { font-size: 16px; font-weight: 800; color: var(--accent-red); }
         .pending-count-pill { font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(239, 68, 68, 0.12); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.25); }
         .pending-count-pill.clean { background: rgba(16, 185, 129, 0.12); color: #059669; border-color: rgba(16, 185, 129, 0.25); }
-        .pending-people-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 12px; max-height: 200px; overflow-y: auto; }
-        .pending-person-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; background: var(--bg-main); border: 1px solid var(--border-color); cursor: pointer; }
-        .pending-person-name { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
-        .pending-person-sub { font-size: 10px; color: var(--text-muted); margin-top: 1px; }
-        .pending-person-amt { font-size: 12px; font-weight: 800; color: #d97706; white-space: nowrap; }
         .view-list-btn { width: 100%; padding: 9.5px 12px; border-radius: 13px; border: 1px solid rgba(59, 130, 246, 0.35); background: linear-gradient(135deg, rgba(59, 130, 246, 0.12), rgba(22, 58, 36, 0.1)); color: var(--text-main); font-size: 12.5px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
         .view-list-btn:hover { background: linear-gradient(135deg, #2563eb, #163a24); color: #fff; border-color: transparent; }
 
@@ -220,14 +215,43 @@
         .match-bill-row { display: flex; gap: 8px; margin-top: 10px; }
         .box-section { flex: 1; background: var(--bg-main); padding: 9px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border-color); }
 
-        .mode-action-bar { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; margin-top: 8px; }
-        .btn-mode-single { padding: 8px 6px; border-radius: 11px; border: 1.5px solid var(--accent-emerald-mid); background: rgba(40, 94, 60, 0.12); color: var(--accent-emerald-mid); font-weight: 800; font-size: 12px; cursor: pointer; }
-        body.dark-mode .btn-mode-single { color: #6ee7b7; border-color: #10b981; }
-        .btn-mode-single:hover { background: var(--accent-emerald-mid); color: #fff; }
+        .mode-action-bar { display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 6px; margin-top: 8px; }
+        .btn-mode-single,
+        .btn-mode-double {
+            padding: 8px 6px;
+            border-radius: 11px;
+            border: 1.5px solid var(--accent-emerald-mid);
+            background: rgba(40, 94, 60, 0.12);
+            color: var(--accent-emerald-mid);
+            font-weight: 800;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        body.dark-mode .btn-mode-single,
+        body.dark-mode .btn-mode-double {
+            color: #6ee7b7;
+            border-color: #10b981;
+        }
+        .btn-mode-single:hover,
+        .btn-mode-double:hover {
+            background: var(--accent-emerald-mid);
+            color: #fff;
+        }
 
-        .btn-mode-double { padding: 8px 6px; border-radius: 11px; border: 1.5px solid #2563eb; background: rgba(59, 130, 246, 0.12); color: #1d4ed8; font-weight: 800; font-size: 12px; cursor: pointer; }
-        body.dark-mode .btn-mode-double { color: #93c5fd; border-color: #3b82f6; }
-        .btn-mode-double:hover { background: #2563eb; color: #fff; }
+        .btn-mode-undo {
+            padding: 8px 9px;
+            border-radius: 11px;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            background: rgba(239, 68, 68, 0.1);
+            color: #dc2626;
+            font-weight: 800;
+            font-size: 11.5px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        body.dark-mode .btn-mode-undo { color: #fca5a5; }
+        .btn-mode-undo:hover:not(:disabled) { background: #dc2626; color: #fff; }
+        .btn-mode-undo:disabled { opacity: 0.4; cursor: not-allowed; }
 
         .btn-mode-view { padding: 8px 10px; border-radius: 11px; border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-main); font-weight: 800; font-size: 11.5px; cursor: pointer; white-space: nowrap; }
         .btn-mode-view:hover { border-color: var(--accent-emerald-mid); }
@@ -252,7 +276,6 @@
         .permissions-box-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; font-weight: 800; color: var(--accent-emerald-mid); }
         .permission-check-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
         .permission-check-item { display: flex; align-items: center; gap: 7px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; padding: 7px 9px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
-        .perm-badge { display: inline-block; background: rgba(40, 94, 60, 0.1); color: var(--accent-emerald-mid); border: 1px solid rgba(40, 94, 60, 0.22); font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 7px; margin: 2px 3px 2px 0; }
 
         .suggestions-dropdown { position: absolute; top: 100%; left: 0; right: 0; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; max-height: 150px; overflow-y: auto; z-index: 999; display: none; }
         .suggestion-item { padding: 9px 11px; font-size: 12.5px; cursor: pointer; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; }
@@ -771,10 +794,6 @@
         return { canManageTables: true, canViewReports: true, canHandleSalesAndCredit: true, canManagePlayers: role === 'Manager', canManageStaff: false, canDeleteRecords: false, canManageSettings: false };
     }
     function hasPermission(permKey) { return !isUserStaff || Boolean(currentStaffPermissions && currentStaffPermissions[permKey]); }
-    function getPermissionLabels(perms) {
-        var p = perms || {}, map = [['canManageTables', 'Tables'], ['canViewReports', 'Billing & Reports'], ['canHandleSalesAndCredit', 'Counter/Credit/Expense'], ['canManagePlayers', 'Players'], ['canManageStaff', 'Add Staff'], ['canDeleteRecords', 'Delete Records'], ['canManageSettings', 'Settings']];
-        return map.filter(function(m) { return p[m[0]]; }).map(function(m) { return m[1]; });
-    }
     function syncActiveStaffSessionPermissions() {
         if (!isUserStaff) { currentStaffPermissions = { canManageTables: true, canViewReports: true, canHandleSalesAndCredit: true, canManagePlayers: true, canManageStaff: true, canDeleteRecords: true, canManageSettings: true }; return; }
         var matched = staffList.find(function(st) { return st.name === loggedInStaffName; });
@@ -782,8 +801,8 @@
     }
 
     var dict = {
-        en: { dashboard: "Dashboard", tables: "Tables", credit: "Credit", players: "Players & Membership", staff: "Staff", counterSale: "Counter Sale", billingReports: "Billing & Reports", rateSettings: "Rate Settings", clubProfile: "Club Profile & Settings", dailyExpense: "Daily Expense", closingHistory: "Closing History", changePassword: "Change Password", platformSettings: "Platform & Settings", extraItems: "Extra Items", incomeHistory: "Income History", resetTables: "Reset Tables", logout: "Logout", admin: "Admin", staffRole: "Staff", todaysSales: "Today's sales", activeTables: "Active tables", pendingCredits: "Pending credits", netProfit: "Net profit", invoices: "invoices", free: "free", accountsOwing: "accounts owing", cashProfit: "Cash profit", todaysBusinessSummary: "Today's business summary", totalGames: "Total Games", singleSales: "Single Sales", perMinuteSales: "Per Minute Sales", activeTablesBill: "Active Tables Bill", collectedCashIn: "Collected (Cash In)", expenses: "Expenses", shiftAndCash: "Shift & cash", startShiftDesc: "Start a shift when opening the counter — track cash, expenses, and close the day with an automatic summary.", startShiftBtn: "▶ Start Shift", closeShiftBtn: "⏹ Shift Closing", tableManagementTitle: "Table Management", tableManagementSub: "Control running sessions and billing", newTableBtn: "+ New Table", running: "RUNNING", available: "AVAILABLE", frames: "Games", bill: "Bill", startSessionBtn: "Start Session", noTablesMsg: "No tables yet. Tap \"+ New Table\" to create.", creditManagementTitle: "Credit Management", creditManagementSub: "Record and manage customer credits/dues", addNewCreditTitle: "💳 Add New Credit Entry", customerName: "Customer Name", amountRs: "Amount (Rs)", addCreditBtn: "+ Add Credit", creditLedgerTitle: "📋 Credit Records Ledger", noCreditMsg: "No credit records found.", status: "Status", actions: "Actions", settleBtn: "Pay", playersTitle: "Players & Membership Directory", playersSub: "Manage club members and player accounts", addNewPlayerTitle: "➕ Add New Player / Member", playerName: "Player Name", phone: "Phone Number", membershipType: "Membership Type", addPlayerBtn: "Add Player", registeredPlayersTitle: "👥 Registered Players & Members", noPlayersMsg: "No players added yet.", staffTitle: "Staff Management", staffSub: "Manage staff accounts, permissions and login activity", addStaffBtn: "+ Add staff", staffListTitle: "👨‍💼 Staff Members List", noStaffMsg: "No staff added yet.", role: "Role", loginUsername: "Login (Username)", staffHistoryTitle: "📜 Staff Login & Activity Tracking History", noStaffHistoryMsg: "No staff login records found.", lightStatus: "Light Status", onActive: "ON (Active)", off: "OFF", time: "Time", extrasOnTable: "Extras on Table", extraBtn: "+ Extra", cancel: "Cancel", whatsapp: "WhatsApp" },
-        ur: { dashboard: "ڈیش بورڈ", tables: "ٹیبلز", credit: "کریڈٹ", players: "پلیئرز اور ممبرشپ", staff: "اسٹاف", counterSale: "کاؤنٹر سیل", billingReports: "بلنگ اور رپورٹس", rateSettings: "ریٹ کی سیٹنگس", clubProfile: "کلوب پروفائل اور سیٹنگس", dailyExpense: "روزانہ کے اخراجات", closingHistory: "کلوزنگ ہسٹری", changePassword: "پاس ورڈ تبدیل کریں", platformSettings: "پلیٹ فارم اور سیٹنگس", extraItems: "اضافی اشیاء", incomeHistory: "آمدنی کی ہسٹری", resetTables: "ٹیبلز ری سیٹ کریں", logout: "لاگ آؤٹ", admin: "ایڈمن", staffRole: "اسٹاف", todaysSales: "آج کی کل فروخت", activeTables: "چل رہی ٹیبلز", pendingCredits: "بقیہ کریڈٹس", netProfit: "خالص منافع", invoices: "انوائسز", free: "خالی", accountsOwing: "اکاؤنٹس بقایا", cashProfit: "نقد منافع", todaysBusinessSummary: "آج کا کاروباری خلاصہ", totalGames: "کل گیمز", singleSales: "سنگل سیلز", perMinuteSales: "پر منٹ سیلز", activeTablesBill: "چل رہی ٹیبلز کا بل", collectedCashIn: "وصول شدہ رقم", expenses: "اخراجات", shiftAndCash: "شفٹ اور کیش", startShiftDesc: "کاؤنٹر کھولتے وقت شفٹ شروع کریں۔", startShiftBtn: "▶ شفٹ شروع کریں", closeShiftBtn: "⏹ شفٹ کلوزنگ", tableManagementTitle: "ٹیبل مینجمنٹ", tableManagementSub: "رننگ سیشنز اور بلنگ کنٹرول کریں", newTableBtn: "+ نئی ٹیبل", running: "جاری ہے", available: "خالی ہے", frames: "گیمز", bill: "بل", startSessionBtn: "سیشن شروع کریں", noTablesMsg: "کوئی ٹیبل موجود نہیں ہے۔", creditManagementTitle: "کریڈٹ مینجمنٹ", creditManagementSub: "کریڈٹ اور بقایاجات کا ریکارڈ", addNewCreditTitle: "💳 نیا کریڈٹ درج کریں", customerName: "گاہک کا نام", amountRs: "رقم (روپے)", addCreditBtn: "+ کریڈٹ شامل کریں", creditLedgerTitle: "📋 کریڈٹ ریکارڈز لیجر", noCreditMsg: "کوئی کریڈٹ ریکارڈ نہیں ملا۔", status: "حالت", actions: "عمل", settleBtn: "Pay", playersTitle: "پلیئرز اور ممبرشپ", playersSub: "کلب ممبرز", addNewPlayerTitle: "➕ نیا پلیئر", playerName: "پلیئر کا نام", phone: "فون نمبر", membershipType: "ممبرشپ", addPlayerBtn: "پلیئر شامل کریں", registeredPlayersTitle: "👥 رجسٹرڈ پلیئرز", noPlayersMsg: "کوئی پلیئر نہیں۔", staffTitle: "اسٹاف مینجمنٹ", staffSub: "اسٹاف اکاؤنٹس", addStaffBtn: "+ اسٹاف شامل کریں", staffListTitle: "👨‍💼 اسٹاف لسٹ", noStaffMsg: "کوئی اسٹاف نہیں۔", role: "رول", loginUsername: "لاگ ان", staffHistoryTitle: "📜 اسٹاف لاگ ان ہسٹری", noStaffHistoryMsg: "کوئی ریکارڈ نہیں۔", lightStatus: "لائٹ", onActive: "آن", off: "بند", time: "وقت", extrasOnTable: "اضافی اشیاء", extraBtn: "+ اضافی آئٹم", cancel: "منسوخ", whatsapp: "واٹس ایپ" }
+        en: { dashboard: "Dashboard", tables: "Tables", credit: "Credit", players: "Players & Membership", staff: "Staff", counterSale: "Counter Sale", billingReports: "Billing & Reports", rateSettings: "Rate Settings", clubProfile: "Club Profile & Settings", dailyExpense: "Daily Expense", closingHistory: "Closing History", changePassword: "Change Password", platformSettings: "Platform & Settings", extraItems: "Extra Items", incomeHistory: "Income History", resetTables: "Reset Tables", logout: "Logout", admin: "Admin", staffRole: "Staff", todaysSales: "Today's sales", activeTables: "Active tables", pendingCredits: "Pending credits", netProfit: "Net profit", todaysBusinessSummary: "Today's business summary", expenses: "Expenses", shiftAndCash: "Shift & cash", startShiftBtn: "▶ Start Shift", closeShiftBtn: "⏹ Shift Closing", tableManagementTitle: "Table Management", newTableBtn: "+ New Table", running: "RUNNING", available: "AVAILABLE", frames: "Games", bill: "Bill", startSessionBtn: "Start Session", noTablesMsg: "No tables yet. Tap \"+ New Table\" to create.", creditManagementTitle: "Credit Management", playersTitle: "Players & Membership Directory", staffTitle: "Staff Management", time: "Time", extraBtn: "+ Extra" },
+        ur: { dashboard: "ڈیش بورڈ", tables: "ٹیبلز", credit: "کریڈٹ", players: "پلیئرز اور ممبرشپ", staff: "اسٹاف", counterSale: "کاؤنٹر سیل", billingReports: "بلنگ اور رپورٹس", rateSettings: "ریٹ کی سیٹنگس", clubProfile: "کلوب پروفائل اور سیٹنگس", dailyExpense: "روزانہ کے اخراجات", closingHistory: "کلوزنگ ہسٹری", changePassword: "پاس ورڈ تبدیل کریں", platformSettings: "پلیٹ فارم اور سیٹنگس", extraItems: "اضافی اشیاء", incomeHistory: "آمدنی کی ہسٹری", resetTables: "ٹیبلز ری سیٹ کریں", logout: "لاگ آؤٹ", admin: "ایڈمن", staffRole: "اسٹاف", todaysSales: "آج کی کل فروخت", activeTables: "چل رہی ٹیبلز", pendingCredits: "بقیہ کریڈٹس", netProfit: "خالص منافع", todaysBusinessSummary: "آج کا کاروباری خلاصہ", expenses: "اخراجات", shiftAndCash: "شفٹ اور کیش", startShiftBtn: "▶ شفٹ شروع کریں", closeShiftBtn: "⏹ شفٹ کلوزنگ", tableManagementTitle: "ٹیبل مینجمنٹ", newTableBtn: "+ نئی ٹیبل", running: "جاری ہے", available: "خالی ہے", frames: "گیمز", bill: "بل", startSessionBtn: "سیشن شروع کریں", noTablesMsg: "کوئی ٹیبل موجود نہیں ہے۔", creditManagementTitle: "کریڈٹ مینجمنٹ", playersTitle: "پلیئرز اور ممبرشپ", staffTitle: "اسٹاف مینجمنٹ", time: "وقت", extraBtn: "+ اضافی آئٹم" }
     };
 
     function showAiClubPulse() {
@@ -980,7 +999,6 @@
         db.collection("users").doc(targetId).set(payload, { merge: true }).catch(function() {});
     }
 
-    // Table & Match Log Functions
     function openAddTableModal() {
         if (!hasPermission('canManageTables')) return;
         document.getElementById('tableNameInput').value = 'Table - ' + (tables.length + 1);
@@ -1007,7 +1025,6 @@
         openModal('startSessionModal');
     }
 
-    // Session starts WITHOUT adding any game or price
     function confirmStartSession() {
         var t = tables[selectedTableIndex];
         if (!t) return;
@@ -1040,6 +1057,23 @@
             price: priceAdd,
             time: timeNow
         });
+
+        saveData(); render();
+    }
+
+    function undoLastGame(tableIndex) {
+        if (!hasPermission('canManageTables')) return;
+        var t = tables[tableIndex];
+        if (!t || !t.occupied) return;
+        normalizeTableExtras(t);
+        if (!t.matchLogs.length) return;
+
+        var lastLog = t.matchLogs.pop();
+        var framesSub = parseInt(lastLog.frames) || (lastLog.mode === 'Double' ? 2 : 1);
+        var priceSub = parseInt(lastLog.price) || (lastLog.mode === 'Double' ? (clubRates.double || clubRates.single * 2) : clubRates.single);
+
+        t.matches = Math.max(0, (parseInt(t.matches) || 0) - framesSub);
+        t.gameCharges = Math.max(0, (parseInt(t.gameCharges) || 0) - priceSub);
 
         saveData(); render();
     }
@@ -1258,7 +1292,6 @@
     }
     function openConvertPendingCreditModal(index) { selectedPendingBillIndex = index; var pb = pendingBillsList[index]; document.getElementById('convertCreditCustomerName').value = (pb && pb.customerName !== 'Walk-in') ? pb.customerName : ''; openModal('convertPendingCreditModal'); }
     function confirmConvertPendingCredit() { var pb = pendingBillsList[selectedPendingBillIndex]; if (!pb) return; upsertPendingCredit(document.getElementById('convertCreditCustomerName').value.trim() || pb.customerName, pb.totalAmount, nowStamp().dateStr); pendingBillsList.splice(selectedPendingBillIndex, 1); saveData(); closeModal('convertPendingCreditModal'); render(); }
-    function deletePendingBill(index) { if (!hasPermission('canDeleteRecords')) return; pendingBillsList.splice(index, 1); saveData(); render(); }
 
     function addCreditRecord() {
         var name = document.getElementById('creditNameInput').value.trim(), amt = parseInt(document.getElementById('creditAmountInput').value);
@@ -1268,15 +1301,6 @@
         saveData(); render();
     }
     function settleCreditRecord(index) { var c = creditList[index], stamp = nowStamp(); c.status = 'Settled'; incomeRecords.push({ table: 'Credit Settled (' + c.name + ')', amount: c.amount, date: stamp.dateStr, rawDate: stamp.rawDate }); saveData(); render(); }
-    function deleteCreditRecord(index) { if (!hasPermission('canDeleteRecords')) return; creditList.splice(index, 1); saveData(); render(); }
-    function openCustomerCreditHistory(index) {
-        var c = creditList[index]; if (!c) return;
-        document.getElementById('historyModalTitle').innerText = '📜 Credit History: ' + c.name;
-        var hist = c.history || [{ date: c.date, amount: c.amount }];
-        document.getElementById('customerCreditHistoryContent').innerHTML = '<table class="report-table"><tr><th>Date</th><th>Amount</th></tr>' + hist.map(function(h) { return '<tr><td>' + h.date + '</td><td><b>Rs ' + h.amount + '</b></td></tr>'; }).join('') + '</table>';
-        openModal('customerCreditHistoryModal');
-    }
-    function shareCreditOnWhatsApp(name, amount) { window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent("*" + clubName.toUpperCase() + "*\nCustomer: " + name + "\nPending Credit: Rs " + amount), '_blank'); }
 
     function handleGeneralNameSuggest(val, dropdownId, inputId) {
         var box = document.getElementById(dropdownId), q = val.trim().toLowerCase();
@@ -1290,7 +1314,6 @@
     }
     function handleCustomerNameInput(val, id) { handleGeneralNameSuggest(val, id, 'endGeneralCustomerName'); }
     function handleCreditNameInput(val) { handleGeneralNameSuggest(val, 'convertCreditSuggestions', 'convertCreditCustomerName'); }
-    function buildCustomerDuesSelection() {}
 
     function renderMultiSelectItemGrid(containerId, cartObj, summaryId) {
         var box = document.getElementById(containerId); box.innerHTML = '';
@@ -1341,7 +1364,6 @@
     }
 
     function addPlayerMember() { var name = document.getElementById('playerNameInput').value.trim(); if (!name) return; playersList.push({ name: name, phone: document.getElementById('playerPhoneInput').value.trim() || 'N/A', membership: document.getElementById('playerMembershipType').value, joinedDate: new Date().toLocaleDateString() }); saveData(); render(); }
-    function deletePlayerMember(i) { playersList.splice(i, 1); saveData(); render(); }
     function openAddStaffModal() { openModal('addStaffModal'); }
     function applyRolePresetPermissions() {}
     function saveNewStaffMember() {
@@ -1350,9 +1372,8 @@
         staffList.push({ role: document.getElementById('staffRoleInput').value, name: name, phone: document.getElementById('staffPhoneInput').value.trim() || 'N/A', username: username, password: password, status: 'Active', permissions: { canManageTables: document.getElementById('permManageTables').checked, canViewReports: document.getElementById('permViewReports').checked, canHandleSalesAndCredit: document.getElementById('permHandleSalesAndCredit').checked, canManagePlayers: document.getElementById('permManagePlayers').checked, canManageStaff: document.getElementById('permManageStaff').checked, canDeleteRecords: document.getElementById('permDeleteRecords').checked, canManageSettings: document.getElementById('permManageSettings').checked } });
         saveData(); closeModal('addStaffModal'); render();
     }
-    function deleteStaffMember(i) { staffList.splice(i, 1); saveData(); render(); }
     function openProfileSettingsModal() { openModal('profileSettingsModal'); }
-    async function updateCustomerPasswordOnly() { /* same */ }
+    async function updateCustomerPasswordOnly() {}
 
     function openRateSettingsModal() {
         document.getElementById('globalSingleRateInput').value = clubRates.single;
@@ -1398,11 +1419,6 @@
     function openIncomeHistoryModal() { document.getElementById('incomeRecordsList').innerHTML = incomeRecords.map(function(r) { return '<div class="summary-item" style="margin-bottom:6px;">' + r.table + ' — <b>Rs ' + r.amount + '</b></div>'; }).join(''); openModal('incomeHistoryModal'); }
     function clearIncomeHistory() { incomeRecords = []; saveData(); openIncomeHistoryModal(); }
     function resetAllTables() { showCustomConfirm("Reset Tables", "Delete all tables?", function() { tables = []; saveData(); render(); }); }
-    function resetDateFilter() { render(); }
-    function clearReportsHistory() { sessionReports = []; saveData(); render(); }
-    function deleteSingleReport(i) { sessionReports.splice(i, 1); saveData(); render(); }
-    function clearDailyClosingHistory() { dailyClosings = []; saveData(); render(); }
-    function deleteSingleClosing(i) { dailyClosings.splice(i, 1); saveData(); render(); }
 
     function openInvoice(index) {
         var r = sessionReports[index]; if (!r) return;
@@ -1444,11 +1460,13 @@
 
                     if (t.occupied) {
                         if (t.gameType === 'single') {
+                            var hasLogs = t.matchLogs && t.matchLogs.length > 0;
                             html += '<div class="match-bill-row"><div class="box-section"><span style="font-size:11.5px; color:var(--text-muted);">' + tObj.frames + '</span><strong style="font-size:15px; color:var(--accent-emerald-mid);">' + (t.matches || 0) + '</strong></div><div class="box-section"><div><div style="font-size:9.5px; color:var(--text-muted);">' + tObj.bill + '</div><div style="font-size:13.5px; font-weight:800; color:var(--accent-emerald-mid);">Rs ' + bill + '</div></div></div></div>';
                             html += '<div class="mode-action-bar">' +
                                 '<button type="button" class="btn-mode-single" onclick="addGameMode(' + i + ', \'single\')">Single</button>' +
                                 '<button type="button" class="btn-mode-double" onclick="addGameMode(' + i + ', \'double\')">Double</button>' +
-                                '<button type="button" class="btn-mode-view" onclick="openMatchLogsModal(' + i + ')">👁️ View (' + (t.matchLogs ? t.matchLogs.length : 0) + ')</button>' +
+                                '<button type="button" class="btn-mode-undo" onclick="undoLastGame(' + i + ')" ' + (hasLogs ? '' : 'disabled') + '>↩ Undo</button>' +
+                                '<button type="button" class="btn-mode-view" onclick="openMatchLogsModal(' + i + ')">👁️ View (' + (hasLogs ? t.matchLogs.length : 0) + ')</button>' +
                                 '</div>';
                         } else {
                             html += '<div class="match-bill-row"><div class="box-section"><span style="font-size:11.5px;">' + tObj.time + '</span><strong id="tableTimer_' + i + '">' + formatTime(t.seconds) + '</strong></div><div class="box-section"><strong id="tableLiveBill_' + i + '">Rs ' + bill + '</strong></div></div>';
