@@ -70,6 +70,23 @@
         @keyframes fadeSlideDown { from { opacity: 0.35; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes authPopIn { 0% { opacity: 0; transform: scale(0.95) translateY(14px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
 
+        .brand-logo-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: inherit;
+            display: block;
+        }
+        .table-banner-logo {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            object-fit: cover;
+            border: 1px solid rgba(167, 243, 208, 0.55);
+            margin-right: 8px;
+            flex-shrink: 0;
+        }
+
         #loginScreen {
             display: flex; flex-direction: column; align-items: center; justify-content: center;
             background:
@@ -87,7 +104,7 @@
         }
         .auth-form-side { padding: 34px 36px; display: flex; flex-direction: column; justify-content: center; }
         .auth-brand-top { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
-        .auth-brand-badge { height: 44px; width: 44px; border-radius: 12px; background: linear-gradient(180deg, #34d399, #059669); color: #fff; font-weight: 900; display: flex; align-items: center; justify-content: center; font-size: 16px; box-shadow: 0 6px 0 #064e3b, 0 10px 20px rgba(16, 185, 129, 0.35); }
+        .auth-brand-badge { height: 44px; width: 44px; border-radius: 12px; background: linear-gradient(180deg, #34d399, #059669); color: #fff; font-weight: 900; display: flex; align-items: center; justify-content: center; font-size: 16px; box-shadow: 0 6px 0 #064e3b, 0 10px 20px rgba(16, 185, 129, 0.35); overflow: hidden; flex-shrink: 0; }
         .auth-form-side h2 { margin: 0 0 5px; color: #ffffff; font-size: 25px; font-weight: 800; }
         .auth-subtitle { font-size: 12.5px; color: #94b8aa; margin: 0 0 20px; }
         .auth-input-wrap { position: relative; margin-bottom: 13px; }
@@ -413,7 +430,9 @@
     <div class="auth-shell">
         <div class="auth-form-side">
             <div class="auth-brand-top">
-                <div class="auth-brand-badge">AA</div>
+                <div class="auth-brand-badge">
+                    <img src="logo.png" alt="Club Logo" class="brand-logo-img" onerror="this.remove(); this.parentElement.textContent='AA';">
+                </div>
                 <div>
                     <div style="font-size:10.5px; font-weight:800; color:#34d399; text-transform:uppercase; letter-spacing:0.8px;">Club Portal V10</div>
                     <div style="font-size:13.5px; font-weight:800; color:#f8fafc;">A. A Snooker Club</div>
@@ -444,7 +463,9 @@
 <aside class="sidebar" id="sidebarNav">
     <div class="sidebar-brand">
         <div class="sidebar-brand-left">
-            <span style="width:26px;height:26px;border-radius:8px;background:linear-gradient(180deg,#34d399,#059669);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;flex-shrink:0;box-shadow:0 2px 0 #064e3b;">AA</span>
+            <span style="width:26px;height:26px;border-radius:8px;background:linear-gradient(180deg,#34d399,#059669);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;flex-shrink:0;box-shadow:0 2px 0 #064e3b;overflow:hidden;">
+                <img src="logo.png" alt="Logo" class="brand-logo-img" onerror="this.remove(); this.parentElement.textContent='AA';">
+            </span>
             <span id="sidebarBrandName" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px;">A. A Snooker Club</span>
         </div>
         <button type="button" class="sidebar-collapse-btn" id="sidebarCollapseBtn" onclick="toggleSidebar()" title="Collapse / Expand Menu">&laquo;</button>
@@ -1015,7 +1036,7 @@
                 tables.forEach(function(t, i) {
                     normalizeTableExtras(t);
                     var bill = getTableGameBill(t) + getExtrasTotal(t);
-                    html += '<div class="bento-surface table-card ' + (t.occupied ? 'occupied-card' : '') + '"><div class="snooker-table-banner"><div class="table-status-tag ' + (t.occupied ? 'status-running' : 'status-available') + '"><span class="status-dot ' + (t.occupied ? 'running' : 'available') + '"></span>' + (t.occupied ? tObj.running : tObj.available) + '</div><div class="snooker-felt-emblem">' + t.name + '</div></div><div class="table-header"><div class="table-title-area"><div class="badge ' + (t.occupied ? '' : 'gray') + '">' + (i + 1) + '</div><div><h3 style="margin:0;font-size:15px;">' + t.name + '</h3><span style="font-size:11px;color:var(--text-muted);">' + t.gameType + '</span></div></div><button onclick="deleteTable(' + i + ')" class="icon-del-btn">Delete</button></div>';
+                    html += '<div class="bento-surface table-card ' + (t.occupied ? 'occupied-card' : '') + '"><div class="snooker-table-banner"><div class="table-status-tag ' + (t.occupied ? 'status-running' : 'status-available') + '"><span class="status-dot ' + (t.occupied ? 'running' : 'available') + '"></span>' + (t.occupied ? tObj.running : tObj.available) + '</div><div class="snooker-felt-emblem" style="display:inline-flex;align-items:center;"><img src="logo.png" alt="Logo" class="table-banner-logo" onerror="this.style.display=\'none\'"><span>' + t.name + '</span></div></div><div class="table-header"><div class="table-title-area"><div class="badge ' + (t.occupied ? '' : 'gray') + '">' + (i + 1) + '</div><div><h3 style="margin:0;font-size:15px;">' + t.name + '</h3><span style="font-size:11px;color:var(--text-muted);">' + t.gameType + '</span></div></div><button onclick="deleteTable(' + i + ')" class="icon-del-btn">Delete</button></div>';
                     if (t.occupied) {
                         if (t.gameType === 'single') {
                             var hasLogs = t.matchLogs && t.matchLogs.length > 0;
